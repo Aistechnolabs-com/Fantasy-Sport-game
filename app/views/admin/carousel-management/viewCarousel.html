@@ -1,0 +1,96 @@
+{% extends "admin/partition/layout.njk" %}
+{% block body %}
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+<!-- Content Header (Page header) -->
+<section class="content-header">
+  <div class="container-fluid">
+    <div class="row mb-2">
+      <div class="col-sm-6"></div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item">
+            <a href="/admin/carouselManagement">Carousel Management</a>
+          </li>
+          <li class="breadcrumb-item active">View Carousel Details</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+  <div class="container-fluid">
+    <div class="row mt-3 justify-content-center align-items-center">
+      <!-- left column -->
+      <div class="col-sm-8">
+        <!-- general form elements -->
+        <div class="card mw-100 text-center">
+          <div class="card-header mb-1">
+            <h2>Carousel Details</h2>
+          </div>
+          <!-- /.card-header -->
+          <div class="card-body">
+            <!-- form start -->
+              <form action="#" method="post" id="carousel">
+                {% set imgURL = config.baseUrl + carousel.image %}
+                
+                <div class="input-group mb-3">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text">Preview Image</span>
+                  </div>
+                  <div class="form-control" id="previewImageContainer" style="height: 10%;width: 60%;">
+                    <img id="previewImage" src="{{imgURL}}" alt="carousel image" width="100%" height="200px">
+                  </div>
+                </div>
+                
+                <div class="input-group mb-3">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text">Status</span>
+                  </div>
+                  <select name="status" class="form-control col-md-6" disabled>
+                    <option value="active" {{'selected' if carousel.status=='active' }}>Active</option>
+                    <option value="inactive" {{'selected' if carousel.status=='inactive' }}>In-active</option>
+                  </select>
+                </div>
+                <div class="input-group mb-3">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text">Sequence</span>
+                  </div>
+                  <select name="sequence" id="sequence" class="form-control col-md-6" disabled>
+                    <option value="">NA</option>
+                    <option value="1" {{'selected' if carousel.sequence=='1' }}>1</option>
+                    <option value="2" {{'selected' if carousel.sequence=='2' }}>2</option>
+                    <option value="3" {{'selected' if carousel.sequence=='3' }}>3</option>
+                  </select>
+                </div>
+                <button type="button" id="back" class="btn btn-secondary mr-1" onclick="window.history.back()">Back</button>
+              </form>
+          </div>
+
+        </div>
+        <!-- /.card -->
+      </div>
+
+      <!--/.col (left) -->
+    </div>
+    <!-- /.row -->
+  </div>
+  <!-- /.container-fluid -->
+</section>
+<!-- /.content -->
+{% endblock %}
+<!-- ./wrapper -->
+{% block Jscript %}
+<!-- jQuery -->
+<script src="{{config.baseUrl}}/plugins/jquery/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<!-- AdminLTE App -->
+<script src="{{config.baseUrl}}/dist/js/adminlte.min.js"></script>
+
+
+<!-- Page specific script -->
+
+{% endblock %}

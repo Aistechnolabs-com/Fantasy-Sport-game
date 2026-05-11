@@ -1,0 +1,285 @@
+<!-- Main Sidebar Container -->
+<aside class="main-sidebar sidebar-dark-primary elevation-4">
+  <!-- Brand Logo -->
+  <div class="brand-wrapper-cu">
+    <a href="/admin/dashboard" class="brand-link" style="display: inline-block">
+      <img src="{{ config.baseUrl }}/assets/monkey_logo.png" alt="Logo" class="brand-image img-circle elevation-3 bg-dark"/>
+      <span class="brand-text font-weight-normal">DraftMonkey Admin</span>
+    </a>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <!-- Sidebar Menu -->
+    <nav class="mt-3">
+      <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+        {% set permissions = auth.admin.permissions | dump | safe %}
+        <!-- Add icons to the links using the .nav-icon class with font-awesome or any other icon font library -->
+        <li class="nav-item">
+          <a href="/admin/dashboard" class="nav-link {% if alias == 'dashboard' %}active{% endif %}" id="dashboard">
+            <i class="nav-icon fas fa-tachometer-alt"></i>
+            <p>Dashboard</p>
+          </a>
+        </li>
+        {% if auth.admin.isMainAdmin or permissions | includes('userManagement') %}
+        <li class="nav-item">
+          <a href="/admin/userManagement" class="nav-link {% if alias == 'user-management' %}active{% endif %}">
+            <i class="nav-icon fas fa-solid fa-user"></i>
+            <p>User Management</p>
+          </a>
+        </li>
+        {% endif %}
+
+        {% if auth.admin.isMainAdmin %}
+        <li class="nav-item">
+          <a href="/admin/subAdminManagement" class="nav-link {% if alias == 'subadmin-management' %}active{% endif %}">
+            <i class="nav-icon fas fa-solid fa-user-tie"></i>
+            <p>Sub-Admin Management</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/roleManagement" class="nav-link {% if alias == 'role-management' %}active{% endif %}">
+            <i class="nav-icon fas fa-solid fa-user-tag"></i>
+            <p>Role Management</p>
+          </a>
+        </li>
+        {% endif %}
+        {% if auth.admin.isMainAdmin or permissions | includes('templatesManagement') %}
+        <li class="nav-item">
+          <a href="/admin/templatesManagement" class="nav-link {% if alias == 'templates-management' %}active{% endif %}">
+            <i class="nav-icon fad fa-file-alt"></i>
+            <p>Templates Management</p>
+          </a>
+        </li>
+        {% endif %}
+        {% if auth.admin.isMainAdmin or permissions | includes('contestManagement') %}
+        <li class="nav-item">
+          <a href="/admin/contestManagement" class="nav-link {% if alias == 'contest-management' %}active{% endif %}">
+            <i class="nav-icon fad fa-swords"></i>
+            <p>Contest Management</p>
+          </a>
+        </li>
+        {% endif %}
+        {% if auth.admin.isMainAdmin or permissions | includes('contestManagement') %}
+        <li class="nav-item">
+          <a href="/admin/playerCreditsManagement" class="nav-link {% if alias == 'team-players' %}active{% endif %}">
+            <i class="nav-icon fad fa-users"></i>
+            <p>Player Credits Management</p>
+          </a>
+        </li>
+        {% endif %}
+        {% if auth.admin.isMainAdmin or permissions | includes('contestManagement') %}
+        <li class="nav-item">
+          <a href="/admin/monkeyPicksManagement" class="nav-link {% if alias == 'monkeyPicks-management' %}active{% endif %}">
+            <i class="nav-icon fad fa-users"></i>
+            <p>Monkey Picks Management</p>
+          </a>
+        </li>
+        {% endif %}
+        {% if auth.admin.isMainAdmin or permissions | includes('fantasyPointsManagement') %}
+        <li class="nav-item">
+          <a href="/admin/fantasyPointSystem" class="nav-link {% if alias == 'fantasypoint-management' %}active{% endif %}">
+            <i class="nav-icon fa-regular fa-book-open-cover"></i>
+            <p>Fantasy Point System</p>
+          </a>
+        </li>
+        {% endif %}
+        {% if auth.admin.isMainAdmin or permissions | includes('notificationManagement') %}
+        <li class="nav-item">
+          <a href="/admin/notificationManagement" class="nav-link {% if alias == 'notification-management' %}active{% endif %}">
+            <i class="nav-icon fa-regular fa-bell-ring"></i>
+            <p>Notification</p>
+          </a>
+        </li>
+        {% endif %}
+        {% if auth.admin.isMainAdmin or permissions | includes('kycManagement') %}
+      
+        <li class="nav-item {% if alias=='kyc-management' %}menu-open{% endif %}">
+          <a href="#" class="nav-link {% if alias=='kyc-management' %} active{% endif %}">
+            <i class="nav-icon fa-solid fa-badge-check"></i>
+            <p>KYC Management 
+              <span><i class="fas fa-angle-right right"></i></span>
+            </p>
+          </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item">
+              <a href="/admin/kycRequestManagement" class="deopDownOptions nav-link {% if subalias=='kyc-requests' %} active{% endif %}">
+                <i class="nav-icon fa-solid fa-circle-exclamation"></i>
+                <p>KYC Requests</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/admin/kycHistoryManagement" class="deopDownOptions nav-link {% if subalias=='kyc-history' %} active{% endif %}">
+                <i class="nav-icon fa-solid fa-list-check"></i>
+                <p>KYC History</p>
+              </a>
+            </li>
+          </ul>
+        </li>
+        
+        {% endif %}
+
+        {% if auth.admin.isMainAdmin or permissions | includes('transactionManagement') %}
+       
+        <li class="nav-item {% if alias=='transaction-management' %}menu-open{% endif %}">
+          <a href="#" class="nav-link {% if alias=='transaction-management' %} active{% endif %}">
+            <i class="nav-icon fa fa-money-bill"></i>
+            <p>Transaction Management
+            <span><i class="fas fa-angle-right right"></i></span>
+            </p>
+          </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item">
+              <a href="/admin/transactionHistoryManagement" class="deopDownOptions nav-link {% if subalias=='transaction-history' %} active{% endif %}">
+                <i class="nav-icon fa-solid fa-money-bill-transfer"></i>
+                <p>Transaction History</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/admin/withdrawRequestManagement" class="deopDownOptions nav-link {% if subalias=='withdraw-requests' %} active{% endif %}">
+                <i class="nav-icon fa-solid fa-credit-card"></i>
+                <p>Withdraw Requests</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/admin/withdrawHistoryManagement" class="deopDownOptions nav-link {% if subalias=='withdraw-history' %} active{% endif %}">
+                <i class="nav-icon fa-solid fa-receipt"></i>
+                <p>Withdraw History</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/admin/usersDepositManagement" class="deopDownOptions nav-link {% if subalias=='deposit-history' %} active{% endif %}">
+                <i class="nav-icon fa-solid fa-money-bill-trend-up"></i>
+                <p>Deposit History</p>
+              </a>
+            </li>
+          </ul>
+        </li>
+        {% endif %}
+        {% if auth.admin.isMainAdmin or permissions | includes('walletManagement') %}
+         <li class="nav-item">
+          <a href="/admin/walletManagement" class="nav-link {% if alias == 'wallet-management' %}active{% endif %}">
+            <i class="nav-icon fa-solid fa-wallet"></i>
+            <p>Wallet Management</p>
+          </a>
+        </li>
+        {% endif %}
+        {% if auth.admin.isMainAdmin or permissions | includes('referralManagement') %}
+       <li class="nav-item">
+          <a href="/admin/referralManagement" class="nav-link {% if alias == 'referral-management' %}active{% endif %}">
+            {# <i class="nav-icon fas fa-sliders-h-square"></i> #}
+            <i class="nav-icon fas fa-solid fa-handshake-angle"></i>
+            <p>Referral Management</p>
+          </a>
+       </li>
+       {% endif %}
+       {% if auth.admin.isMainAdmin or permissions | includes('carouselManagement') %}
+       <li class="nav-item">
+          <a href="/admin/carouselManagement" class="nav-link {% if alias == 'carousel-management' %}active{% endif %}">
+            <i class="nav-icon fas fa-sliders-h-square"></i>
+            <p>Carousel Management</p>
+          </a>
+       </li>
+       {% endif %}
+       {% if auth.admin.isMainAdmin or permissions | includes('cmsManagement') %}
+       <li class="nav-item">
+          <a href="/admin/cmsManagement" class="nav-link {% if alias == 'cms-management' %}active{% endif %}">
+            <i class="nav-icon fas fa-solid fa-gears"></i>
+            <p>CMS Management</p>
+          </a>
+       </li>
+       {% endif %}
+       {% if auth.admin.isMainAdmin or permissions | includes('faqManagement') %}
+       <li class="nav-item">
+          <a href="/admin/faqManagement" class="nav-link {% if alias == 'faq-management' %}active{% endif %}">
+            <i class="nav-icon fa-solid fa-question"></i>
+            <p>FAQ Management</p>
+          </a>
+       </li>
+       {% endif %}
+
+        {# <li class="nav-item">
+            <a href="/admin/gameManagement" class="nav-link {% if alias == 'gameManagement' %}active{% endif %}">
+              <i class="nav-icon fas fa-solid fa-user"></i>
+              <p>Game Management</p>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="/admin/walletManagement" class="nav-link {% if alias == 'walletManagement' %}active{% endif %}">
+              <i class="nav-icon fas fa-solid fa-user"></i>
+              <p>Wallet Management</p>
+            </a>
+          </li>
+
+          <li class="nav-item {% if alias=='transaction' %}menu-open{% endif %}">
+            <a href="#" class="nav-link {% if alias=='transaction' %} active{% endif %}">
+              <i class="nav-icon fa fa-circle-info"></i>
+              <p>Transaction Management <span><i class="fas fa-angle-left right"></i></span>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="/admin/kycManagement" class="deopDownOptions nav-link {% if subalias=='kyc' %} active{% endif %}">
+                  <i class="nav-icon fa-solid fa-user"></i>
+                  <p>KYC Requests</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/admin/withdrawRequests" class="deopDownOptions nav-link {% if subalias=='withdrawRequests' %} active{% endif %}">
+                  <i class="nav-icon fa-solid fa-user-tie"></i>
+                  <p>Withdraw Requests</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <li class="nav-item {% if alias=='cms' %}menu-open{% endif %}">
+            <a href="#" class="nav-link {% if alias=='cms' %} active{% endif %}">
+              <i class="nav-icon fa fa-circle-info"></i>
+              <p>CMS Management <i class="fas fa-angle-left right"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="#" class="deopDownOptions nav-link {% if subalias=='user' %} active{% endif %}">
+                  <i class="nav-icon fa-solid fa-user"></i>
+                  <p>User</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="#" class="deopDownOptions nav-link {% if subalias=='broker' %} active{% endif %}">
+                  <i class="nav-icon fa-solid fa-user-tie"></i>
+                  <p>About Us</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <li class="nav-item">
+            <a href="/admin/notificationManagement" class="nav-link {% if alias == 'notification' %}active{% endif %}">
+              <i class="nav-icon fa-solid fa-bell"></i>
+              <p>Notification Management</p>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="/admin/settings" class="nav-link {% if alias == 'settings' %}active{% endif %}">
+              <i class="nav-icon fa fa-solid fa-gear"></i>
+              <p>Setting</p>
+            </a>
+          </li>
+        #}
+
+      </ul>
+    </nav>
+    <!-- /.sidebar-menu -->
+  </div>
+  <!-- /.sidebar -->
+</aside>
+
+<!-- Control Sidebar -->
+<aside class="control-sidebar control-sidebar-dark">
+  <!-- Control sidebar content goes here -->
+</aside>
+<!-- /.control-sidebar -->

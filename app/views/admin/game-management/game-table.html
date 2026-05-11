@@ -1,0 +1,62 @@
+{% extends "admin/partition/layout.njk" %} 
+{% block body %} 
+{% include "admin/partition/notification.njk" %}
+<!-- Content Header (Page header) -->
+<section class="content-header">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-sm-6"></div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item">
+            <a href="/admin/dashboard">Dashboard</a>
+          </li>
+          <li class="breadcrumb-item active">Game Management</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header mb-3 pl-0">
+            <h3 class="float-sm-left font-weight-bold">Settings</h3>
+          </div>
+
+          <h1>COMING SOON.</h1>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- /.content -->
+
+{% endblock %} 
+{% block Jscript %}
+<!-- jQuery -->
+<script src="{{config.baseUrl}}/plugins/jquery/jquery.min.js"></script>
+<!-- jQuery UI 1.11.4 -->
+<script src="{{config.baseUrl}}/plugins/jquery-ui/jquery-ui.min.js"></script>
+<!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
+<script>
+  $.widget.bridge("uibutton", $.ui.button);
+</script>
+<!-- Bootstrap 4 -->
+<script src="{{config.baseUrl}}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<!-- Tempusdominus Bootstrap 4 -->
+<script src="{{config.baseUrl}}/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js"></script>
+
+<script src="{{config.baseUrl}}/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
+
+<script src="{{config.baseUrl}}/dist/js/adminlte.min.js"></script>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+{% endblock %}

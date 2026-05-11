@@ -1,0 +1,396 @@
+{% extends "admin/partition/layout.njk" %}
+{% block body %}
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+  <div class="container-fluid">
+    <div class="row mb-2">
+      <div class="col-sm-6"></div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item">
+            <a href="/admin/subAdminManagement">Sub-Admin Management</a>
+          </li>
+          <li class="breadcrumb-item active">View Sub Admin</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+  <div class="container-fluid">
+    <div class="row mt-3 justify-content-center align-items-center">
+      <!-- left column -->
+      <div class="col-sm-8">
+        <!-- general form elements -->
+        <div class="card mw-100 text-center">
+          <div class="card-header mb-1">
+            <h2>View Sub Admin</h2>
+          </div>
+          <!-- /.card-header -->
+          <div class="card-body">
+            <!-- form start -->
+            <form action="#" id="updateUser">
+              <fieldset class="form-group">
+                <legend>Profile Details</legend>
+                <input type="hidden" name="userId" id="userId" value="{{user.id}}">
+                <div class="form-row">
+                  <div class="form-group col-md-6">
+                    <label for="username">User Name</label>
+                    <input type="text" name="name" class="form-control" id="name" value="{{user.name}}"
+                      placeholder="Enter Username" disabled readonly />
+                    <span></span>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label for="email">Email Address</label>
+                    <input type="text" name="email" class="form-control" id="email" value="{{user.email}}"
+                      placeholder="Enter Email Address" disabled readonly />
+                    <span></span>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group col-md-6">
+                    <label for="status">Status</label>
+                    <select class="form-control" name="status" id="status" disabled>
+                      <option value="active" {{'selected' if user.status=='active' }}>Active</option>
+                      <option value="inactive" {{'selected' if user.status=='inactive' }}>Inactive</option>
+                    </select>
+                    <span></span>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label for="password">Password</label>
+                    <input type="text" name="password" class="form-control" id="password" placeholder="Enter Password" disabled readonly />
+                    <span></span>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset class="form-group">
+                <legend>Roles & Permissions</legend>
+                <div class="form-group row">
+                  <label class="col-sm-4 col-form-label" for="role">Sub-admin Role</label>
+                  <select class="form-control col-md-4" name="role" id="role" disabled>
+                    {% if user.role %}
+                    <option value="{{user.role.id}}" selected> {{user.role.name}} </option>
+                    {% else %}
+                    <option value="" selected> No role assigned </option>
+                    {% endif %}
+                  </select>
+                </div>
+
+                <table class="table table-bordered" id="permissionTable">
+                  <!-- <thead class="thead-dark">
+                    <tr>
+                      <th scope="col">Module Name</th>
+                      <th scope="col">View</th>
+                      <th scope="col">Add</th>
+                      <th scope="col">Edit</th>
+                      <th scope="col">Delete</th>
+                      <th scope="col">Accept</th>
+                      <th scope="col">Reject</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">
+                        <div class="form-check form-check-inline">
+                          <input class="form-check-input" name="permissions[playerManagement][status]" type="checkbox"
+                            id="playerManagement" value="enabled">
+                          <label class="form-check-label" for="playerManagement">Player Management</label>
+                        </div>
+                      </th>
+                      <td>
+                        <div class="form-check">
+                          <input class="form-check-input position-static" name="permissions[playerManagement][actions][view]"
+                            type="checkbox" value="enabled">
+                        </div>
+                      </td>
+                      <td>
+                        <div class="form-check">
+                          <input class="form-check-input position-static" name="permissions[playerManagement][actions][add]"
+                            type="checkbox" value="enabled">
+                        </div>
+                      </td>
+                      <td>
+                        <div class="form-check">
+                          <input class="form-check-input position-static" name="permissions[playerManagement][actions][edit]"
+                            type="checkbox" value="enabled">
+                        </div>
+                      </td>
+                      <td>
+                        <div class="form-check">
+                          <input class="form-check-input position-static" name="permissions[playerManagement][actions][delete]"
+                            type="checkbox" value="enabled">
+                        </div>
+                      </td>
+                      <td>
+                        <div class="form-check">
+                          <input class="form-check-input position-static" name="permissions[playerManagement][actions][accept]"
+                            type="checkbox" value="enabled">
+                        </div>
+                      </td>
+                      <td>
+                        <div class="form-check">
+                          <input class="form-check-input position-static" name="permissions[playerManagement][actions][reject]"
+                            type="checkbox" value="enabled">
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">
+                        <div class="form-check form-check-inline">
+                          <input class="form-check-input" name="permissions[gameManagement][status]" type="checkbox" id="gameManagement"
+                            value="enabled">
+                          <label class="form-check-label" for="gameManagement">Game Management</label>
+                        </div>
+                      </th>
+                      <td>
+                        <div class="form-check">
+                          <input class="form-check-input position-static" name="permissions[gameManagement][actions][view]"
+                            type="checkbox" value="enabled">
+                        </div>
+                      </td>
+                      <td>
+                        <div class="form-check">
+                          <input class="form-check-input position-static" name="permissions[gameManagement][actions][add]"
+                            type="checkbox" value="enabled">
+                        </div>
+                      </td>
+                      <td>
+                        <div class="form-check">
+                          <input class="form-check-input position-static" name="permissions[gameManagement][actions][edit]"
+                            type="checkbox" value="enabled">
+                        </div>
+                      </td>
+                      <td>
+                        <div class="form-check">
+                          <input class="form-check-input position-static" name="permissions[gameManagement][actions][delete]"
+                            type="checkbox" value="enabled">
+                        </div>
+                      </td>
+                      <td>
+                        <div class="form-check">
+                          <input class="form-check-input position-static" name="permissions[gameManagement][actions][accept]"
+                            type="checkbox" value="enabled">
+                        </div>
+                      </td>
+                      <td>
+                        <div class="form-check">
+                          <input class="form-check-input position-static" name="permissions[gameManagement][actions][reject]"
+                            type="checkbox" value="enabled">
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">
+                        <div class="form-check form-check-inline">
+                          <input class="form-check-input" name="permissions[contestManagement][status]" type="checkbox"
+                            id="contestManagement" value="enabled">
+                          <label class="form-check-label" for="contestManagement">Contest Management</label>
+                        </div>
+                      </th>
+                      <td>
+                        <div class="form-check">
+                          <input class="form-check-input position-static" name="permissions[contestManagement][actions][view]"
+                            type="checkbox" value="enabled">
+                        </div>
+                      </td>
+                      <td>
+                        <div class="form-check">
+                          <input class="form-check-input position-static" name="permissions[contestManagement][actions][add]"
+                            type="checkbox" value="enabled">
+                        </div>
+                      </td>
+                      <td>
+                        <div class="form-check">
+                          <input class="form-check-input position-static" name="permissions[contestManagement][actions][edit]"
+                            type="checkbox" value="enabled">
+                        </div>
+                      </td>
+                      <td>
+                        <div class="form-check">
+                          <input class="form-check-input position-static" name="permissions[contestManagement][actions][delete]"
+                            type="checkbox" value="enabled">
+                        </div>
+                      </td>
+                      <td>
+                        <div class="form-check">
+                          <input class="form-check-input position-static" name="permissions[contestManagement][actions][accept]"
+                            type="checkbox" value="enabled">
+                        </div>
+                      </td>
+                      <td>
+                        <div class="form-check">
+                          <input class="form-check-input position-static" name="permissions[contestManagement][actions][reject]"
+                            type="checkbox" value="enabled">
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody> -->
+                </table>
+              </fieldset>
+              <button type="button" id="back" class="btn btn-secondary mr-1" onclick="window.history.back()">Cancel</button>
+            </form>
+          </div>
+
+        </div>
+        <!-- /.card -->
+      </div>
+
+      <!--/.col (left) -->
+    </div>
+    <!-- /.row -->
+  </div>
+  <!-- /.container-fluid -->
+</section>
+<!-- /.content -->
+{% endblock %}
+<!-- ./wrapper -->
+{% block Jscript %}
+<!-- jQuery -->
+<script src="{{config.baseUrl}}/plugins/jquery/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<!-- AdminLTE App -->
+<script src="{{config.baseUrl}}/dist/js/adminlte.min.js"></script>
+
+<script>
+  $(document).ready(function () {
+    const roleId = $(this).val();
+    if (!roleId) {
+      const modules = JSON.parse(`{{modules | dump | safe}}`);
+      const permissions = JSON.parse(`{{user.role.permissions | dump | safe}}`);
+
+      const permissionsData = modules.map(modul => {
+        if (permissions[modul.key]) {
+          const obj = {
+            moduleName: modul.key,
+            text: modul.name,
+            status: "enabled",
+            actions: {
+              view: "",
+              add: "",
+              edit: "",
+              delete: "",
+              accept: "",
+              reject: ""
+            }
+          }
+
+          if (permissions[modul.key]['actions']) {
+            if (permissions[modul.key]['actions']?.view === 'enabled') {
+              obj['actions']['view'] = 'enabled'
+            }
+            if (permissions[modul.key]['actions']?.add === 'enabled') {
+              obj['actions']['add'] = 'enabled'
+            }
+            if (permissions[modul.key]['actions']?.edit === 'enabled') {
+              obj['actions']['edit'] = 'enabled'
+            }
+            if (permissions[modul.key]['actions']?.delete === 'enabled') {
+              obj['actions']['delete'] = 'enabled'
+            }
+            if (permissions[modul.key]['actions']?.accept === 'enabled') {
+              obj['actions']['accept'] = 'enabled'
+            }
+            if (permissions[modul.key]['actions']?.reject === 'enabled') {
+              obj['actions']['reject'] = 'enabled'
+            }
+          }
+
+          return obj;
+        } else {
+          return {
+            moduleName: modul.key,
+            text: modul.name,
+            status: "",
+            actions: {
+              view: "",
+              add: "",
+              edit: "",
+              delete: "",
+              accept: "",
+              reject: ""
+            }
+          }
+        }
+
+      })
+
+      shuffleTable(permissionsData);
+    }
+
+    //Shuffle the table
+    function shuffleTable(permissionsData) {
+      //Clear old table
+      $('#permissionTable').html('');
+
+      // Build table header row
+      const tableHeader = $('<tr>').addClass('thead-dark');
+      tableHeader.append($('<th>').text('Module Name'));
+      tableHeader.append($('<th>').text('View'));
+      tableHeader.append($('<th>').text('Add'));
+      tableHeader.append($('<th>').text('Edit'));
+      tableHeader.append($('<th>').text('Delete'));
+      tableHeader.append($('<th>').text('Accept'));
+      tableHeader.append($('<th>').text('Reject'));
+
+      // Create and append thead element
+      const tableHead = $('<thead>').append(tableHeader);
+      const tBody = $("<tbody>");
+      $('#permissionTable').append(tableHead);
+
+      // Loop through permissions data to build table body rows
+      $.each(permissionsData, function (index, permission) {
+        const tableRow = $('<tr>');
+
+        // Module name cell with checkbox for enabling/disabling all actions
+        const moduleCell = $('<th>').append($('<div>')
+          .addClass('form-check form-check-inline')
+          .append($('<input>')
+            .addClass('form-check-input')
+            .attr('type', 'checkbox')
+            .attr('checked', (permission.status == 'enabled' ? true : false))
+            .attr('name', `permissions[${permission.moduleName}][status]`)
+            .attr('id', permission.moduleName)
+            .attr('disabled', true)
+            .val('enabled'))
+          .append($('<label>')
+            .addClass('form-check-label')
+            .attr('for', permission.moduleName)
+            .text(permission.text))
+        );
+        tableRow.append(moduleCell);
+
+        // Action permission cells with checkboxes
+        $.each(permission.actions, function (action, value) {
+          const actionCell = $('<td>').append($('<div>')
+            .addClass('form-check')
+            .append($('<input>')
+              .addClass('form-check-input position-static')
+              .attr('type', 'checkbox')
+              .attr('checked', (value == 'enabled' ? true : false))
+              .attr('name', `permissions[${permission.moduleName}][actions][${action}]`)
+              .attr('disabled', true)
+              .val("enabled"))
+          );
+          tableRow.append(actionCell);
+        });
+
+        // Append table body row
+        tBody.append(tableRow);
+      });
+
+      $('#permissionTable').append(tBody);
+    }
+  });
+
+
+</script>
+
+<!-- Page specific script -->
+
+{% endblock %}

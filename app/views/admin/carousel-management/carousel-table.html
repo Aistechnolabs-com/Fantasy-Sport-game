@@ -1,0 +1,250 @@
+{% extends "admin/partition/layout.njk" %} 
+{% block body %} 
+<!-- Your custom CSS to reduce the size of the Bootstrap Toggle switch handle -->
+<style>
+  /* Custom CSS to reduce the size of the Bootstrap Toggle switch handle */
+  .toggle-handle.btn {
+    min-width: 15px;
+  }
+</style>
+{% include "admin/partition/notification.njk" %}
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-sm-6"></div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item">
+            <a href="/admin/dashboard">Dashboard</a>
+          </li>
+          <li class="breadcrumb-item active">Carousel Management</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header mb-3 pl-0">
+            <h3 class="float-sm-left font-weight-bold">Carousel Management</h3>
+           
+              {% if not auth.admin.isMainAdmin and auth.admin.role and auth.admin.role.permissions %}
+              {% if auth.admin.role.permissions.carouselManagement and auth.admin.role.permissions.carouselManagement.actions.add == 'enabled'%}
+              <div class="float-md-right">
+                <a href="/admin/addCarouselPage">
+                  <button class="btn btn-primary">Add Carousel</button>
+                </a>
+              </div>
+              {% endif %}
+              {% else %}
+              <div class="float-md-right">
+                <a href="/admin/addCarouselPage">
+                  <button class="btn btn-primary">Add Carousel</button>
+                </a>
+              </div>
+              {% endif %}
+          </div>
+          <!-- /.card-header -->
+          <div class="card-body px-0">
+            <table id="carouselTable" class="table table-bordered table-striped datatable-Carousel">
+              <thead>
+                <tr>
+                  <th>Sr. No.</th>
+                  <th>Image</th>
+                  <th>Status</th>
+                  <th>Sequence</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+          <!-- /.card-body -->
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- /.content -->
+
+{% endblock %} 
+{% block Jscript %}
+<!-- jQuery -->
+<script src="{{config.baseUrl}}/plugins/jquery/jquery.min.js"></script>
+<!-- jQuery UI 1.11.4 -->
+<script src="{{config.baseUrl}}/plugins/jquery-ui/jquery-ui.min.js"></script>
+<!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
+<script>
+  $.widget.bridge("uibutton", $.ui.button);
+</script>
+<!-- Bootstrap 4 -->
+<script src="{{config.baseUrl}}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<link href="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/css/bootstrap4-toggle.min.css"
+  rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/js/bootstrap4-toggle.min.js"></script>
+<!-- load datatable library -->
+<script src="{{config.baseUrl}}/plugins/datatables/jquery.dataTables.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/datatables-responsive/js/dataTables.responsive.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/11.7.20/sweetalert2.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/11.7.20/sweetalert2.css" />
+
+<script src="{{config.baseUrl}}/dist/js/adminlte.min.js"></script>
+
+<!-- main script logic start -->
+<script>
+
+  //When Document Load Competely
+  $(document).ready(function () {
+    const isMainAdmin = JSON.parse(`{{auth.admin.isMainAdmin | dump | safe}}`);
+    const permissions = JSON.parse(`{{auth.admin.permissions | dump | safe}}`);
+    const role = JSON.parse(`{{auth.admin.role | dump | safe}}` || `{}`);
+
+    const baseUrl = "{{config.baseUrl}}";
+    let host = window.location.origin;
+    let url = host + "/admin/getCarouselTable";
+
+    let table;
+    (function () {
+      drawTable();
+      function drawTable() {
+        table = $("#carouselTable").DataTable({
+          searching: false,
+          ajax: url,
+          serverSide: true,
+          processing: true,
+          responsive: true,
+          // stateSave: true,
+          processing: true,
+          // orderCellsTop: true,
+          fixedHeader: false,
+          autoWidth: true,
+          paging: true,
+          pageLength: 10,
+          order: [[2, "desc"]],
+          columns: [
+            {
+              data: "_id",
+              orderable : false,
+              searchable: false,
+              render: function (data, type, row, meta) {
+                return meta.row + meta.settings._iDisplayStart + 1;
+              }
+            },
+            {
+              data: "image",
+              orderable: false,
+              searchable: false,
+              render: function (data,type,row) {
+                return `<img src="${host}/${row.image}" width="150px", height="80px">`;
+              }
+            },
+            {
+              data: "status",
+              orderable: true,
+              searchable: false
+            },
+              {
+              data: "sequence",
+              orderable: true,
+              searchable: false,
+              render: function (data, type, row) {
+                return row.sequence || 'NA';
+              }
+            },
+            {
+              data: null,
+              orderable: false,
+              searchable: false,
+              render: function (data, type, row) {
+                let actions = {};
+                if (role?.permissions?.carouselManagement?.actions) {
+                  actions = role.permissions.carouselManagement.actions
+                }
+
+                  let tmp = `<div class="row flex-nowrap d-flex justify-content-md-around">`;
+                if (isMainAdmin || (actions?.view && actions?.view == 'enabled')) {
+                  tmp += `<a href="/admin/viewCarouselPage/${row._id}">
+                    <button class="bg-transparent" data-toggle="tooltip" data-placement="top" title="View Carousel" style="border:none" >
+                      <i class="fas fa-solid fa-eye"></i>
+                    </button>
+                  </a>`
+                }
+
+                if (isMainAdmin || (actions?.edit && actions?.edit == 'enabled')) {
+                  tmp += `<a href="/admin/editCarouselPage/${row._id}">
+                    <button class="bg-transparent" data-toggle="tooltip" data-placement="top" title="Edit Carousel" style="border:none" >
+                      <i class="fas fa-solid fa-edit"></i>
+                    </button>
+                  </a>`
+                }
+
+                if (isMainAdmin || (actions?.delete && actions?.delete == 'enabled')) {
+                  tmp += ` <button class="bg-transparent delete" data-toggle="tooltip" id="delete_${row._id}" data-placement="top" title="Delete Carousel" style="border:none">
+                      <i class="fas fa-solid fa-trash"></i>
+                    </button>`
+                }
+
+                tmp += `</div>`;
+                return tmp;
+              },
+            },
+          ],
+          drawCallback: function () {
+            console.log("Carousel DataTable Loaded Successfully.");
+          },
+        });
+      }
+
+
+      table.on("responsive-resize", function (e, datatable, columns) {
+        // table.draw(false);
+        table.ajax.reload(null, false);
+      });
+
+      
+    })();
+
+    //delte user modal
+    $("body").on("click", ".delete", function (e) {
+      e.preventDefault();
+      let id = `${$(this).attr('id')}`;
+      id = id.split('_')[1];
+      Swal.fire({
+        title: "Are you sure you want delete this Carousel?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes",
+        cancelButtonText: "No",
+        buttons: true,
+        dangerMode: true,
+      }).then((result) => {
+        if (result.isConfirmed) {
+          $.ajax({
+            type: "POST",
+            url: host + `/admin/carouselManagement/deleteCarousel/${id}`,
+            success: function (responce) {
+              table.ajax.reload(null, false);
+            },
+            error: function (err,status,responce) {
+              Swal.fire(responce);
+            },
+          });
+        } else {
+          Swal.fire("Carousel not deleted!");
+        }
+      });
+    });
+  });
+</script>
+{% endblock %}

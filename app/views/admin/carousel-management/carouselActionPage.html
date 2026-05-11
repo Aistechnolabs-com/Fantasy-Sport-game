@@ -1,0 +1,188 @@
+{% extends "admin/partition/layout.njk" %}
+{% block body %}
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+<style>
+  .error {
+    color: red;
+    text-align: start;
+    width: 100%;
+  }
+</style>
+<!-- Content Header (Page header) -->
+<section class="content-header">
+  <div class="container-fluid">
+    <div class="row mb-2">
+      <div class="col-sm-6"></div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item">
+            <a href="/admin/carouselManagement">Carousel Management</a>
+          </li>
+          <li class="breadcrumb-item active">{{"Add Carousel" if slug == "add" else "Edit Carousel"}}</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+  <div class="container-fluid">
+    <div class="row mt-3 justify-content-center align-items-center">
+      <!-- left column -->
+      <div class="col-sm-8">
+        <!-- general form elements -->
+        <div class="card mw-100 text-center">
+          <div class="card-header mb-1">
+            <h2>{{"Add Carousel" if slug == "add" else "Edit Carousel"}}</h2>
+          </div>
+          <!-- /.card-header -->
+          <div class="card-body">
+            <!-- form start -->
+            {% if slug == "add" %}
+            <form action="/admin/carouselManagement/addCarousel" method="post" id="updateCarousel" enctype="multipart/form-data">
+              {% else %}
+              <form action="/admin/carouselManagement/editCarousel/{{carousel.id}}" method="post" id="updateCarousel" enctype="multipart/form-data">
+              {% endif %}
+                {% set imgURL = '' %}
+                {% if carousel.image %}
+                {% set imgURL = config.baseUrl + carousel.image %}
+                {% endif %}
+
+                <div class="input-group mb-3">
+                 <!-- <label for="username">Preview Image :</label> -->
+                <div class="input-group-prepend">
+                  <span class="input-group-text">Preview Image</span>
+                </div>
+                {% if imgURL %}
+                <div class="form-control" id="previewImageContainer" style="height: 10%;width: 60%;">
+                  <img id="previewImage" src="{{imgURL}}" alt="carousel image" width="100%" height="200px">
+                </div>
+                {% else %}
+                <div class="form-control" id="previewImageContainer" style="display: none;">
+                  <!-- Placeholder for preview image -->
+                  <img id="previewImage" alt="carousel image">
+                </div>
+                {% endif %}
+                </div>
+                <div class="input-group mb-3">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text">Select Image</span>
+                  </div>
+                  <input type="file" class="form-control-file col-md-6" name="image" id="image" accept="image/jpeg,image/png" {{"required" if slug == 'add'}}>
+                </div>
+
+                <div class="input-group mb-3">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text">Select Status</span>
+                  </div>
+                  <select name="status" id="status" class="form-control col-md-6">
+                    <option value="active" {{'selected' if carousel.status=='active'}}>Active</option>
+                    <option value="inactive" {{'selected' if carousel.status=='inactive'}}>In-active</option>
+                  </select>
+                </div>
+
+                <div class="input-group mb-3">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text">Select Sequence</span>
+                  </div>
+                  <select name="sequence" id="sequence" class="form-control col-md-6">
+                    <option value="">NA</option>
+                    <option value="1" {{'selected' if carousel.sequence=='1' }}>1</option>
+                    <option value="2" {{'selected' if carousel.sequence=='2' }}>2</option>
+                    <option value="3" {{'selected' if carousel.sequence=='3' }}>3</option>
+                  </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" id="submit">{{"Add" if slug == "add" else "Save"}}</button>
+                <button type="button" id="back" class="btn btn-secondary mr-1" onclick="window.history.back()">Cancel</button>
+              </form>
+          </div>
+         
+        </div>
+        <!-- /.card -->
+      </div>
+
+      <!--/.col (left) -->
+    </div>
+    <!-- /.row -->
+  </div>
+  <!-- /.container-fluid -->
+</section>
+<!-- /.content -->
+{% endblock %}
+<!-- ./wrapper -->
+{% block Jscript %}
+<!-- jQuery -->
+<script src="{{config.baseUrl}}/plugins/jquery/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="http://ajax.aspnetcdn.com/ajax/jquery.validate/1.10.0/jquery.validate.js" type="text/javascript"></script>
+<!-- AdminLTE App -->
+<script src="{{config.baseUrl}}/dist/js/adminlte.min.js"></script>
+
+<script>
+  $(document).ready(function () {
+    let host = window.location.origin;
+    // Function to handle file input change and update preview image
+    function updatePreviewImage(e) {
+      const fileInput = document.getElementById('image');
+      const previewImageContainer = document.getElementById('previewImageContainer');
+      const previewImage = document.getElementById('previewImage');
+
+      // Check if file input has a file selected
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+
+        reader.onload = function (e) {
+          // Update the src attribute of the preview image
+          previewImage.src = e.target.result;
+          previewImageContainer.style.display = 'block'; // Display the preview container
+          previewImageContainer.style.height = '10%';
+          previewImageContainer.style.width = '60%';
+          previewImage.style.height = '200px';
+          previewImage.style.width = '100%';
+        };
+
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        // no file selected
+        previewImageContainer.style.display = 'none';
+      }
+    }
+
+    $('#image').on('change', updatePreviewImage);
+    $('#status').on('change',function (e) {
+      if ($(this).val() == 'inactive') {
+        $('#sequence').val('');
+      }
+    })
+    // $('#updateCarousel').validate({
+    //   rules : {
+    //     image : {
+    //       required : true,
+    //       accept: "image/jpeg, image/png"
+    //     },
+    //     status : {
+    //       required : true
+    //     }
+    //   },
+    //   messages: {
+    //     image: {
+    //       required: "Please select an image",
+    //       accept: "Only JPEG and PNG image formats allowed."
+    //     },
+    //     status: {
+    //       required: "Please select status."
+    //     }
+    //   }
+    // })
+  });
+
+
+</script>
+
+<!-- Page specific script -->
+
+{% endblock %}

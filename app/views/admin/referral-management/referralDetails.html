@@ -1,0 +1,194 @@
+{% extends "admin/partition/layout.njk" %}
+{% block body %}
+{% include "admin/partition/notification.njk" %}
+<!-- Content Header (Page header) -->
+<section class="content-header">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-sm-6"></div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item">
+            <a href="/admin/dashboard">Dashboard</a>
+          </li>
+          <li class="breadcrumb-item active">Referral Management</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header mb-3 pl-0">
+            <h3 class="float-sm-left font-weight-bold">Referral Details</h3>
+          </div>
+
+          <div class="card-body px-0">
+          <div class="container">
+            <div class="row">
+              <div class="col-md-12">
+                <div class="card bg-light">
+                  <div class="card-body">
+                    <div class="row">
+                      <div class="col-sm-6">
+                        <input type="hidden" name="referralId" id="referralId" value="{{referral._id}}">
+                        <p class="card-text">Email ID: &nbsp;&nbsp;<span class="font-weight-bold">{{ referral.email }}</span></p>
+                        <p class="card-text">Username: &nbsp;&nbsp;<span class="font-weight-bold">{{ referral.username }}</span></p>
+                        <p class="card-text">Referral Code: &nbsp;&nbsp;<span class="font-weight-bold">{{ referral.code }}</span></p>
+                      </div>
+                      <div class="col-sm-6">
+                        <p class="card-text">Total Earnings: &nbsp;&nbsp;<span class="font-weight-bold">${{ referral.total_earnings }}</span>
+                        </p>
+                        <p class="card-text">Referral Count: &nbsp;&nbsp;<span class="font-weight-bold">${{ referral.referral_count }}</span>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <table id="referralTable" class="table table-bordered table-striped mt-5">
+            <thead>
+              <tr>
+                <th>Sr No.</th>
+                <th>Date & Time</th>
+                <th>Username</th>
+                <th>Email Id</th>
+                <th>Earnings</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- /.content -->
+
+{% endblock %}
+{% block Jscript %}
+<!-- jQuery -->
+<script src="{{config.baseUrl}}/plugins/jquery/jquery.min.js"></script>
+<!-- jQuery UI 1.11.4 -->
+<script src="{{config.baseUrl}}/plugins/jquery-ui/jquery-ui.min.js"></script>
+<!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
+<script>
+  $.widget.bridge("uibutton", $.ui.button);
+</script>
+<!-- Bootstrap 4 -->
+<script src="{{config.baseUrl}}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<!-- load datatable library -->
+<script src="{{config.baseUrl}}/plugins/datatables/jquery.dataTables.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/datatables-responsive/js/dataTables.responsive.min.js"></script>
+
+<script src="{{config.baseUrl}}/dist/js/adminlte.min.js"></script>
+
+<!-- main script logic start -->
+<script>
+  //When Document Load Competely
+  $(document).ready(function () {
+
+    const formatter = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0, // (this suffices for whole numbers, but will print 2500.10 as $2,500.1)
+      maximumFractionDigits: 2, // (causes 2500.99 to be printed as $2,501)
+    });
+
+    
+    const baseUrl = "{{config.baseUrl}}";
+    const host = window.location.origin;
+
+    const url = `${host}/admin/userReferralTable/${$("#referralId").val()}`;
+
+    let table;
+
+    //Datatable initialization
+    (function () {
+      drawTable();
+      function drawTable() {
+        table = $("#referralTable").DataTable({
+          layout: {
+            topEnd: {
+              search: {
+                placeholder: 'Search here...'
+              }
+            }
+          },
+          // language: { processing: "<div id='loader'></div>" },
+          ajax: {
+            url: url,
+            type: 'GET',
+            data: { referralId : $("#referralId").val() }
+          },
+          serverSide: true,
+          processing: true,
+          responsive: true,
+          searchDelay: 600,
+          processing: true,
+          fixedHeader: false,
+          autoWidth: true,
+          paging: true,
+          pageLength: 10,
+          order: [[0, "desc"]],
+          pagingType: "simple_numbers",
+          columns: [
+            {
+              data: '_id',
+              orderable: true,
+              searchable: false,
+              render: function (data, type, row, meta) {
+                return meta.row + meta.settings._iDisplayStart + 1;
+              }
+            },
+            {
+              data: "earnings.date",
+              orderable: true,
+              searchable: false,
+              render: function (data, type, row) {
+                return moment(row.earnings.date).format('lll')
+              }
+            },
+            {
+              data: "username",
+              orderable: true,
+              searchable: false,
+            },
+            {
+              data: "email",
+              orderable: true,
+              searchable: true
+            },
+            {
+              data: "earnings.amount",
+              orderable: true,
+              searchable: false,
+              render: function (data, type, row) {
+                 return formatter.format(row.earnings.amount);
+              }
+            }
+          ],
+        });
+      }
+
+      table.on("responsive-resize", function (e, datatable, columns) {
+        // table.draw(false);
+        table.ajax.reload(null, false);
+      });
+
+    })();
+
+  });
+</script>
+{% endblock %}

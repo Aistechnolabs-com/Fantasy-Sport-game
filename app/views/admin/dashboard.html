@@ -1,0 +1,390 @@
+{% extends "admin/partition/layout.njk" %} {% block body %} {% include
+  "admin/partition/notification.njk" %}
+  <div>
+    <!-- Main content -->
+    <section class="content dashboard-card">
+      <div class="container-fluid p-3">
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header mb-3 pl-0">
+                <h3 class="float-sm-left font-weight-bold">Dashboard</h3>
+              </div>
+  
+              <!-- justify-content-between -->
+  
+              <div class="row">
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+                  <div class="dashboard-card-item">
+                    <div class="icon-col">
+                      <i class="nav-icon fas fa-regular fa-users fa-3x"></i>
+                    </div>
+                    <div class="text-col">
+                      <p>Total Registered Users</p>
+                      <h3 class="mb-0">{{ statistics.totalUsersCount }}</h3>
+                    </div>
+                  </div>
+                </div>
+                {% if auth.admin.isMainAdmin %}
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+                  <div class="dashboard-card-item">
+                    <div class="icon-col">
+                      <!-- <i class="fa fa-user-secret "></i> -->
+                      <!-- <i class="nav-icon fa-regular fa-address-card fa-3x"></i> -->
+                      <i class="nav-icon fa-regular fa-solid fa-user-tie fa-3x"></i>
+                    </div>
+                    <div class="text-col">
+                      <p>Admin Users</p>
+                      <h3 class="mb-0">{{ statistics.totalSubAdminCount }}</h3>
+                    </div>
+                  </div>
+                </div>
+                {% endif %}
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+                  <div class="dashboard-card-item">
+                    <div class="icon-col">
+                      <!-- <i class="fa fa-user-secret "></i> -->
+                      <!-- <i class="nav-icon fa-regular fa-address-card fa-3x"></i> -->
+                      <i class="nav-icon fa-regular fa-cricket-bat-ball fa-3x"></i>
+                    </div>
+                    <div class="text-col">
+                      <p>Upcoming Matches</p>
+                      <h3 class="mb-0">{{ statistics.totalUpcomingMatches }}</h3>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+                  <div class="dashboard-card-item">
+                    <div class="icon-col">
+                      <!-- <i class="fa fa-user-secret "></i> -->
+                      <!-- <i class="nav-icon fa-regular fa-address-card fa-3x"></i> -->
+                      <i class="nav-icon fa-regular fa-cricket-bat-ball fa-3x"></i>
+                    </div>
+                    <div class="text-col">
+                      <p>Completed Matches</p>
+                      <h3 class="mb-0">{{ statistics.totalCompletedMatches }}</h3>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+                  <div class="dashboard-card-item">
+                    <div class="icon-col">
+                      <!-- <i class="fa fa-user-secret "></i> -->
+                      <!-- <i class="nav-icon fa-regular fa-address-card fa-3x"></i> -->
+                      <i class="nav-icon fa-light fa-cricket-bat-ball fa-2xs"></i>
+                    </div>
+                    <div class="text-col">
+                      <p>Ongoing Matches</p>
+                      <h3 class="mb-0">{{ statistics.totalOngoingMatches }}</h3>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+                  <div class="dashboard-card-item">
+                    <div class="icon-col">
+                      <!-- <i class="fa fa-user-secret "></i> -->
+                      <i class="nav-icon fas fa-regular fa-users fa-3x"></i>
+                    </div>
+                    <div class="text-col">
+                      <p>Active Users</p>
+                      <h3 class="mb-0">{{ statistics.totalActiveUsersCount }}</h3>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+                  <div class="dashboard-card-item">
+                    <div class="icon-col">
+                      <!-- <i class="fa fa-user-secret "></i> -->
+                      <!-- <i class="nav-icon fa-regular fa-address-card fa-3x"></i> -->
+                      <i class="nav-icon fa-regular fa-swords"></i>
+                    </div>
+                    <div class="text-col">
+                      <p>Contest Created</p>
+                      <h3 class="mb-0">{{ statistics.totalCreatedContests }}</h3>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+                  <div class="dashboard-card-item">
+                    <div class="icon-col">
+                      <!-- <i class="fa fa-user-secret "></i> -->
+                      <!-- <i class="nav-icon fa-regular fa-address-card fa-3x"></i> -->
+                      <i class="nav-icon fa-regular fa-swords"></i>
+                    </div>
+                    <div class="text-col">
+                      <p>Ongoing Contests</p>
+                      <h3 class="mb-0">{{ statistics.totalOngoingContests }}</h3>
+                    </div>
+                  </div>
+                </div>
+  
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  
+    <!-- /.content -->
+  </div>
+  
+  {% endblock %} {% block Jscript %}
+  
+  <!-- jQuery -->
+  <script src="{{config.baseUrl}}/plugins/jquery/jquery.min.js"></script>
+  <!-- jQuery UI 1.11.4 -->
+  <script src="{{config.baseUrl}}/plugins/jquery-ui/jquery-ui.min.js"></script>
+  <!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
+  <script>
+    $.widget.bridge("uibutton", $.ui.button);
+  </script>
+  <!-- Bootstrap 4 -->
+  <script src="{{config.baseUrl}}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+  <script src="{{config.baseUrl}}/plugins/moment/moment.min.js"></script>
+  <script src="{{config.baseUrl}}/plugins/daterangepicker/daterangepicker.js"></script>
+  <!-- Tempusdominus Bootstrap 4 -->
+  <script src="{{config.baseUrl}}/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js"></script>
+
+  <script src="{{config.baseUrl}}/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
+
+  <script src="{{config.baseUrl}}/dist/js/adminlte.js"></script>
+ 
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  {# <script src="/build/js/Treeview.js"> </script> #}
+  {# <script>
+    $(function () {
+      let selectedDate;
+      function updateChartData(newData) {
+        myChart.data.datasets[0].data = newData.data;
+        myChart.data.label = newData.data;
+        myChart.update();
+      }
+  
+      const monthPicker = document.getElementById("monthPicker");
+  
+      monthPicker.addEventListener("change", function () {
+        selectedDate = monthPicker.value;
+  
+        Apicall(selectedDate);
+      });
+      const currentDate = new Date();
+      const currentMonth = currentDate.getMonth() + 1;
+      selectedDate = currentDate.getFullYear() + "-" + currentMonth;
+      document.getElementById("monthPicker").value = selectedDate;
+      function Apicall(selectedDate) {
+        let host = window.location.origin;
+        let url = host + "/admin/chartData/usersDetail";
+        $.ajax({
+          url: url,
+          type: "GET",
+          dataType: "json",
+          data: { selectedDate: selectedDate },
+          success: function (data) {
+            updateChartData(data);
+          },
+          error: function (error) {
+            console.error("Error:", error);
+          },
+        });
+      }
+      Apicall(selectedDate);
+  
+      var ctx = document.getElementById("userChart").getContext("2d");
+      var myChart = new Chart(ctx, {
+        type: "line", // Specify the type of chart (e.g., bar, line, pie)
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: "Monthly Register User",
+              data: [],
+              backgroundColor: [
+                "rgba(255, 99, 132, 0.2)",
+                "rgba(54, 162, 235, 0.2)",
+                "rgba(255, 206, 86, 0.2)",
+                "rgba(75, 192, 192, 0.2)",
+                "rgba(153, 102, 255, 0.2)",
+                "rgba(255, 159, 64, 0.2)",
+              ],
+              borderColor: [
+                "rgba(255, 99, 132, 1)",
+                "rgba(54, 162, 235, 1)",
+                "rgba(255, 206, 86, 1)",
+                "rgba(75, 192, 192, 1)",
+                "rgba(153, 102, 255, 1)",
+                "rgba(255, 159, 64, 1)",
+              ],
+              borderWidth: 2,
+            },
+          ],
+          showLine: false,
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+            },
+            x: {
+              grid: {
+                display: false,
+              },
+            },
+          },
+          plugins: {
+            // title: {
+            //   display: true,
+            //   text: "Custom Chart Title",
+            //   // padding: {
+            //   //   top: 10,
+            //   //   bottom: 30,
+            //   // },
+            // },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  let label = "Number Of Register User" || "";
+  
+                  if (label) {
+                    label += ": ";
+                  }
+                  if (context.parsed.y !== null) {
+                    label += new Intl.NumberFormat().format(context.parsed.y);
+                  }
+                  return label;
+                },
+                title: function (context) {
+                  let title =
+                    "Day" +
+                    " " +
+                    new Intl.NumberFormat().format(context[0].label);
+  
+                  return title;
+                },
+              },
+            },
+          },
+        },
+      });
+    });
+  
+    $(function () {
+      let selectedDate;
+      function updateChartData(newData) {
+        myChart.data.datasets[0].data = newData.data;
+        myChart.data.label = newData.data;
+        myChart.update();
+      }
+  
+      const monthPicker = document.getElementById("monthPicker2");
+  
+      monthPicker.addEventListener("change", function () {
+        selectedDate = monthPicker.value;
+  
+        ApiCall(selectedDate);
+      });
+      const currentDate = new Date();
+      const currentMonth = currentDate.getMonth() + 1;
+      selectedDate = currentDate.getFullYear() + "-" + currentMonth;
+      document.getElementById("monthPicker2").value = selectedDate;
+      function ApiCall(selectedDate) {
+        let host = window.location.origin;
+        let url = host + "/admin/chartData/brokerDetail";
+        $.ajax({
+          url: url,
+          type: "GET",
+          dataType: "json",
+          data: { selectedDate: selectedDate },
+          success: function (data) {
+            updateChartData(data);
+          },
+          error: function (error) {
+            console.error("Error:", error);
+          },
+        });
+      }
+      ApiCall(selectedDate);
+  
+      var ctx = document.getElementById("brokerChart").getContext("2d");
+      var myChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: "Monthly Register Broker",
+              data: [],
+              backgroundColor: [
+                "rgba(255, 99, 132, 0.2)",
+                "rgba(54, 162, 235, 0.2)",
+                "rgba(255, 206, 86, 0.2)",
+                "rgba(75, 192, 192, 0.2)",
+                "rgba(153, 102, 255, 0.2)",
+                "rgba(255, 159, 64, 0.2)",
+              ],
+              borderColor: [
+                "rgba(255, 99, 132, 1)",
+                "rgba(54, 162, 235, 1)",
+                "rgba(255, 206, 86, 1)",
+                "rgba(75, 192, 192, 1)",
+                "rgba(153, 102, 255, 1)",
+                "rgba(255, 159, 64, 1)",
+              ],
+              borderWidth: 2,
+            },
+          ],
+          showLine: false,
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+            },
+            x: {
+              grid: {
+                display: false,
+              },
+            },
+          },
+          plugins: {
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  let label = "Number Of Register Broker" || "";
+  
+                  if (label) {
+                    label += ": ";
+                  }
+                  if (context.parsed.y !== null) {
+                    label += new Intl.NumberFormat().format(context.parsed.y);
+                  }
+                  return label;
+                },
+                title: function (context) {
+                  let title =
+                    "Day" +
+                    " " +
+                    new Intl.NumberFormat().format(context[0].label);
+  
+                  return title;
+                },
+              },
+            },
+          },
+        },
+      });
+    });
+  </script> #}
+  {% endblock %}
+  

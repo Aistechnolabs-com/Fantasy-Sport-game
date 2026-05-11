@@ -1,0 +1,119 @@
+{% extends "admin/partition/layout.njk" %}
+{% block body %}
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.13/css/intlTelInput.css">
+<style>
+  .error {
+    color: red;
+    text-align: start;
+    width: 100%;
+  }
+</style>
+<!-- Content Header (Page header) -->
+<section class="content-header">
+  <div class="container-fluid">
+    <div class="row mb-2">
+      <div class="col-sm-6"></div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item">
+            <a href="/admin/userManagement">User Management</a>
+          </li>
+          <li class="breadcrumb-item active">View User Details</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+  <div class="container-fluid">
+    <div class="row mt-3 justify-content-center align-items-center">
+      <!-- left column -->
+      <div class="col-sm-8">
+        <!-- general form elements -->
+        <div class="card mw-100 text-center">
+          <div class="card-header mb-1">
+            <h2>View User Details</h2>
+          </div>
+          <!-- /.card-header -->
+          <div class="card-body">
+            <!-- form start -->
+              <form action="#" method="post" id="updateUser">
+                <input type="hidden" name="dial_code" id="dial_code" value="{{user.dial_code}}">
+                <input type="hidden" name="userId" id="userId" value="{{user.id}}">
+                <div class="form-row">
+                  <div class="form-group col-md-6">
+                    <label for="username">User Name</label>
+                    <input type="text" name="username" class="form-control" id="username" value="{{user.username}}" disabled readonly/>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label for="contact_number">Contact Number</label>
+                    <input type="text" name="contact_no" class="form-control w-100" id="contact_no" value="{{user.contact_no}}" disabled readonly/>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group col-md-6">
+                    <label for="email">Email Address</label>
+                    <input type="text" name="email" class="form-control" id="email" value="{{user.email}}" disabled readonly/>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label for="password">Password</label>
+                    <input type="text" name="password" class="form-control" id="password" value="{{user.password}}" disabled readonly/>
+                  </div>
+                </div>
+
+                <button type="button" id="back" class="btn btn-secondary mr-1" onclick="window.history.back()">Back</button>
+              </form>
+          </div>
+
+        </div>
+        <!-- /.card -->
+      </div>
+
+      <!--/.col (left) -->
+    </div>
+    <!-- /.row -->
+  </div>
+  <!-- /.container-fluid -->
+</section>
+<!-- /.content -->
+{% endblock %}
+<!-- ./wrapper -->
+{% block Jscript %}
+<!-- jQuery -->
+<script src="{{config.baseUrl}}/plugins/jquery/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.13/js/intlTelInput-jquery.min.js"></script>
+<!-- AdminLTE App -->
+<script src="{{config.baseUrl}}/dist/js/adminlte.min.js"></script>
+
+<script>
+  $(document).ready(function () {
+    let input = $("#contact_no").intlTelInput({
+      initialCountry: "us",
+      separateDialCode: true,
+      allowDropdown: false,
+      formatOnDisplay: false,
+      utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/11.0.4/js/utils.js"
+    });
+   
+    let contact_number = $('#contact_no').val()
+    input.intlTelInput("setNumber", `${contact_number}`);
+    const countryData = input.intlTelInput("getSelectedCountryData");
+    const dialCode = countryData.dialCode;
+    $("#dial_code").val(dialCode);
+
+    $('.iti').addClass('w-100');
+
+  });
+
+
+</script>
+
+<!-- Page specific script -->
+
+{% endblock %}

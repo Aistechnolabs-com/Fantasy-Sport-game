@@ -1,0 +1,498 @@
+{% extends "admin/partition/layout.njk" %} 
+{% block body %} 
+<style>
+  /* Custom CSS to reduce the size of the Bootstrap Toggle switch handle */
+  .toggle-handle.btn {
+    min-width: 15px;
+  }
+
+  .table-condensed thead tr {
+    background-color: white !important;
+  }
+</style>
+{% include "admin/partition/notification.njk" %}
+<!-- Content Header (Page header) -->
+<section class="content-header">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-sm-6"></div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item">
+            <a href="/admin/dashboard">Dashboard</a>
+          </li>
+          <li class="breadcrumb-item active">Contest Management</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header mb-3 pl-0">
+            <h3 class="float-sm-left font-weight-bold">Contest Management</h3>
+            <!-- {% if not auth.admin.isMainAdmin and auth.admin.role and auth.admin.role.permissions %}
+            {% if auth.admin.role.permissions.contestManagement and auth.admin.role.permissions.contestManagement.actions.add == 'enabled' %}
+            <a href="/admin/addContestPage" class="float-md-right">
+              <button class="btn btn-primary">Add Contest</button>
+            </a>
+            {% endif %}
+            {% else %}
+            <a href="/admin/addContestPage" class="float-md-right">
+              <button class="btn btn-primary">Add Contest</button>
+            </a>
+            {% endif %} -->
+          </div>
+
+          <div class="card-body px-0">
+            <form id="filter" name="filter" class="filter">
+              <div class="row">
+                <div class="col-md-8">
+                  <div class="form-group row">
+                    <div class="col-sm-7">
+                      <div class="row">
+                        <label for="entry_fee_from" class="col-sm-4 col-form-label">Entry Fee:</label>
+                        <div class="col-sm-4">
+                          <input type="number" name="entry_fee_from" class="form-control form-control-sm" id="entry_fee_from" min="0" placeholder="Min">
+                        </div>
+                        <div class="col-sm-4">
+                          <input type="number" name="entry_fee_to" class="form-control form-control-sm" id="entry_fee_to" min="0" placeholder="Max">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-sm-5">
+                      <div class="row">
+                        <label for="contest_type" class="col-sm-4 col-form-label">Contest Type:</label>
+                        <div class="col-sm-8">
+                          <select name="contest_type" class="form-control form-control-sm" id="contest_type">
+                            <option value="">All</option>
+                            <option value="Single Entry">Single Entry</option>
+                            <option value="Multiple Entry">Multiple Entry</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-group row">
+                    <!-- <div class="col-sm-7">
+                      <div class="row">
+                        <label for="date_range" class="col-sm-3 col-form-label">Date Range:</label>
+                        <div class="col-sm-6">
+                          <input type="text" name="date_range" class="form-control form-control-sm" id="date_range" placeholder="Select range" readonly>
+                        </div>
+                      </div>
+                    </div> -->
+                    <div class="col-sm-5">
+                      <div class="row">
+                        <label for="contest_size_min" class="col-sm-4 col-form-label">Contest Size:</label>
+                        <div class="col-sm-4">
+                          <input type="number" name="contest_size_min" class="form-control form-control-sm" id="contest_size_min" min="1" placeholder="Min">
+                        </div>
+                        <div class="col-sm-4">
+                          <input type="number" name="contest_size_max" class="form-control form-control-sm" id="contest_size_max" min="1" placeholder="Max">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4 text-center align-self-center">
+                  <button type="button" class="btn btn-primary btn-sm mr-3" id="apply_filters">Apply Filters</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="clear_filters">Clear Filters</button>
+                </div>
+              </div>
+            </form>
+            <table id="contestTable" class="table table-bordered table-striped datatable-contest">
+              <thead>
+                <tr>
+                  <th>Sr No.</th>
+                  <th>Contest Name</th>
+                  <th>Match Name</th>
+                  <th>League Name</th>
+                  <th>Contest Size</th>
+                  <th>Prize Pool</th> 
+                  <th>Start Date</th>
+                  <th>Join Count</th>
+                  <th>Contest Status</th>
+                  <th>Active Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- /.content -->
+
+{% endblock %} 
+{% block Jscript %}
+<!-- jQuery -->
+<script src="{{config.baseUrl}}/plugins/jquery/jquery.min.js"></script>
+<!-- jQuery UI 1.11.4 -->
+<script src="{{config.baseUrl}}/plugins/jquery-ui/jquery-ui.min.js"></script>
+<!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
+<script>
+  $.widget.bridge("uibutton", $.ui.button);
+</script>
+<!-- Bootstrap 4 -->
+<script src="{{config.baseUrl}}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<link href="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/css/bootstrap4-toggle.min.css"
+  rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/js/bootstrap4-toggle.min.js"></script>
+<!-- load datatable library -->
+<script src="{{config.baseUrl}}/plugins/datatables/jquery.dataTables.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/datatables-responsive/js/dataTables.responsive.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/11.7.20/sweetalert2.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/11.7.20/sweetalert2.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.47/js/bootstrap-datetimepicker.min.js "></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+
+<script src="{{config.baseUrl}}/dist/js/adminlte.min.js"></script>
+
+<!-- main script logic start -->
+<script>
+  //When Document Load Competely
+  $(document).ready(function () {
+
+    const isMainAdmin = JSON.parse(`{{auth.admin.isMainAdmin | dump | safe}}`);
+    const permissions = JSON.parse(`{{auth.admin.permissions | dump | safe}}`);
+    const role = JSON.parse(`{{auth.admin.role | dump | safe}}` || `{}`);
+
+    //Initialize range picker
+    $(`input[name="date_range"]`).daterangepicker({
+      opens: 'right',
+      allowEdit: false,
+      locale: {
+        format: 'DD/MM/YYYY',
+      },
+    }).val('');
+
+    const filters = {}; //Initial
+
+    //Initialize formatter
+    const formatter = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0, // (this suffices for whole numbers, but will print 2500.10 as $2,500.1)
+      maximumFractionDigits: 2, // (causes 2500.99 to be printed as $2,501)
+    });
+
+    const baseUrl = "{{config.baseUrl}}";
+    const host = window.location.origin;
+
+    const url = host + "/admin/getContestTable";
+
+    function getFilterValues() {
+      return filters;
+    }
+
+    let table;
+
+    //Datatable initialization
+    (function () {
+      drawTable();
+      function drawTable() {
+        table = $("#contestTable").DataTable({
+          layout: {
+            topEnd: {
+              search: {
+                placeholder: 'Search here...'
+              }
+            }
+          },
+          // language: { processing: "<div id='loader'></div>" },
+          ajax: {
+            url: url,
+            type: 'GET',
+            data: function (d) {
+              d.filters = getFilterValues()
+              return d;
+            }
+          },
+          serverSide: true,
+          processing: true,
+          responsive: true,
+          searchDelay: 600,
+          // stateSave: true,
+          processing: true,
+          // orderCellsTop: true,
+          fixedHeader: false,
+          autoWidth: true,
+          paging: true,
+          pageLength: 10,
+          order: [[6, "desc"]],
+          pagingType: "simple_numbers",
+          columns: [
+            {
+              data: '_id',
+              orderable: false,
+              searchable: false,
+              render: function (data, type, row, meta) {
+                return meta.row + meta.settings._iDisplayStart + 1;
+              }
+            },
+            {
+              data: "contest_name",
+              orderable: true,
+              searchable: false,
+              render: function (data, type, row) {
+                return `<a href="/admin/contestDetails/${row._id}">${row.contest_name}</a>`;
+              }
+            },
+            {
+              data: "match_details.matchInfo.team1",
+              orderable: true,
+              searchable: false,
+              render: function (data, type, row) {
+                return row?.match_details?.matchInfo?.team1?.shortName + " " + "Vs" + " " +row?.match_details?.matchInfo?.team2?.shortName;
+              }
+            },
+            {
+              data: "match_details.matchInfo.series.name",
+              orderable: true,
+              searchable: false,
+            },
+            {
+              data: "contest_size",
+              searchable: false
+            },
+            {
+              data: "estimated_price_pool",
+              searchable: false,
+              render: function (data, type, row) {
+                return formatter.format(row.estimated_price_pool);
+              }
+            },
+            {
+              data: "match_details.matchInfo.matchStartTimestamp",
+              searchable: false,
+              render: function (data, type, row) {
+                return moment(row.match_details.matchInfo.matchStartTimestamp).format('LLL');
+              }
+            },
+            {
+              data: "joinCount",
+              orderable: false,
+              searchable: false
+            },
+            {
+              data: "contest_status",
+              orderable: false,
+              searchable: false,
+              render : function (data, type, row) {
+                return row.active_status ? row.contest_status : "Inactive";
+              }
+            },
+            {
+              data: "active_status",
+              orderable: false,
+              searchable: false,
+              render: function (data, type, row) {
+                const checkbox = $(`<input type="checkbox" id="${row._id}" class="toggle-class">`);
+                checkbox.attr('data-toggle', 'toggle');
+                if (row.active_status) {
+                  checkbox.attr('checked', true);
+                } else {
+                  checkbox.attr('checked', false);
+                }
+                if (row.contest_status !== "Upcoming" || row.match_details.start_date <= (Date.now() + 1800000)) {
+                  checkbox.attr('disabled',true)
+                }
+                if (!isMainAdmin && (!role?.permissions?.contestManagement?.actions?.edit || !role?.permissions?.contestManagement?.actions?.edit == 'enabled')) {
+                  checkbox.attr('disabled', true)
+                }
+                return `<div class="row flex-nowrap d-flex justify-content-md-around w-60">${checkbox.prop('outerHTML')}</div>`;
+              }
+            },
+            {
+              data: null,
+              orderable: false,
+              searchable: false,
+              render: function (data, type, row) {
+                let actions = {};
+                if (role?.permissions?.contestManagement?.actions) {
+                  actions = role.permissions.contestManagement.actions
+                }
+                let tmp = `<div class="row flex-nowrap d-flex justify-content-md-around">`;
+                if (isMainAdmin || (actions?.view && actions?.view == 'enabled')) {
+                  tmp += `<a href="/admin/viewContest/${row._id}">
+                      <button class="bg-transparent" data-toggle="tooltip" data-placement="top" title="View Contest" style="border:none">
+                        <i class="fas fa-solid fa-eye"></i>
+                      </button>
+                    </a>`;
+                }
+
+                /* if (isMainAdmin || (actions?.edit && actions?.edit == 'enabled')) {
+                  tmp += `<a href="/admin/editContestPage/${row._id}">
+                      <button class="bg-transparent" data-toggle="tooltip" data-placement="top" title="Edit Contest" style="border:none" ${["Finished", "Refund", "Ongoing"].includes(row.contest_status) ? 'disabled readonly' : ''}>
+                        <i class="fas fa-solid fa-edit"></i>
+                      </button>
+                  </a>`;
+                } */
+
+                if (isMainAdmin || (actions?.delete && actions?.delete == 'enabled')) {
+                  tmp +=`<button class="bg-transparent delete ${["Finished", "Refund", "Ongoing"].includes(row.contest_status) ? 'disabled' : ''}" data-toggle="tooltip" id="delete_${row._id}" data-placement="top" title="Delete Contest" style="border:none" ${["Finished", "Refund", "Ongoing"].includes(row.contest_status) ? 'disabled readonly' : ''}>
+                        <i class="fas fa-solid fa-trash"></i>
+                  </button>`;
+                }
+
+                tmp += `</div>`;
+                return tmp;
+              },
+            },
+          ],
+        
+          drawCallback: function () {
+            $("[data-toggle='toggle']").bootstrapToggle({
+              on: 'Active',
+              off: 'Inactive',
+              size: "xs",
+              height: 25,
+              width: 100,
+              onstyle: 'success',
+              offstyle: 'danger'
+            });
+
+            $("body").on("change", ".toggle-class", function (e) { //[data-toggle='toggle']
+              e.preventDefault();
+              let isChecked = $(this).prop('checked');
+              let id = $(this).attr('id')
+              if (id) {
+                let elem = this;
+                Swal.fire({
+                  title: "Are you sure you want to update status of this contest?",
+                  icon: "warning",
+                  showCancelButton: true,
+                  confirmButtonText: "Yes",
+                  cancelButtonText: "No"
+                }).then((result) => {
+                  if (result.isConfirmed) {
+                    $(elem).bootstrapToggle('disable').closest('.toggle').addClass('notransition');
+                    // Make API request
+                    $.ajax({
+                      type: "POST",
+                      url: host + `/admin/contestManagement/changeContestStatus/${$(elem).attr('id')}`,
+                      data: { status: isChecked ? "active" : "inactive" },
+                      success: function (response) {
+                        // API call successful, update switch state
+                        $(elem).bootstrapToggle('enable').closest('.toggle').removeClass('notransition');
+                        if (response.status == "success") {
+                          console.log(response, id);
+                        } else {
+                          if (isChecked) {
+                            $(elem).bootstrapToggle('off', true);
+                          } else {
+                            $(elem).bootstrapToggle('on', true);
+                          }
+
+                          Swal.fire(response.message);
+                          table.ajax.reload(null, false);
+                        }
+                      },
+                     
+                      error: function (err, status, response) {
+                        $(elem).bootstrapToggle('enable').closest('.toggle').removeClass('notransition');
+                        if (isChecked) {
+                          $(elem).bootstrapToggle('off', true);
+                        } else {
+                          $(elem).bootstrapToggle('on', true);
+                        }
+                        Swal.fire(response);
+                      },
+
+                      complete: function () {
+                        $(elem).bootstrapToggle('enable').closest('.toggle').removeClass('notransition');
+                      },
+
+                    });
+                  } else {
+                    Swal.fire("Contest status not updated!");
+                    if (isChecked) {
+                      $(elem).bootstrapToggle('off', true).closest('.toggle').removeClass('notransition');
+                    } else {
+                      $(elem).bootstrapToggle('on', true).closest('.toggle').removeClass('notransition');
+                    }
+                  }
+                });
+              }
+
+            });
+          },
+        });
+      }
+
+      table.on("responsive-resize", function (e, datatable, columns) {
+        // table.draw(false);
+        table.ajax.reload(null, false);
+      });
+
+    })();
+
+    //delte user modal
+    $("body").on("click", ".delete", function (e) {
+      e.preventDefault();
+      let id = `${$(this).attr('id')}`;
+      id = id.split('_')[1];
+      Swal.fire({
+        title: "Are you sure you want delete this contest?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes",
+        cancelButtonText: "No",
+        buttons: true,
+        dangerMode: true,
+      }).then((result) => {
+        if (result.isConfirmed) {
+          $.ajax({
+            type: "POST",
+            url: host + `/admin/contestManagement/deleteContest/${id}`,
+            success: function (responce) {
+              Swal.fire("Contest Deleted Susscessfully");
+              // location.reload();
+              table.ajax.reload(null, false);
+            },
+            error: function (err, status, response) {
+              Swal.fire(response);
+            }
+          });
+        } else {
+          Swal.fire("Contest not delete!");
+        }
+      });
+    });
+  
+    //Apply Filter
+    $(`#apply_filters`).click(function () {
+      //collect all filter data
+      const data =  $("#filter").serializeArray();
+      for (const input of data) {
+        filters[input.name] = input.value
+      }
+      table.draw();
+    }) 
+
+    //Clear Filters
+    $(`#clear_filters`).click(function () {
+    //collect all filter data
+    const data = $("#filter")[0].reset();
+    Object.keys(filters).forEach(key => {
+        filters[key] = "";
+    });
+    table.draw();
+  }) 
+
+  });
+</script>
+{% endblock %}

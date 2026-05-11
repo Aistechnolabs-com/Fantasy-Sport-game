@@ -1,0 +1,370 @@
+{% extends "admin/partition/layout.njk" %} 
+{% block body %} 
+<style>
+  /* Custom CSS to reduce the size of the Bootstrap Toggle switch handle */
+  .toggle-handle.btn {
+    min-width: 15px;
+  }
+
+  .table-condensed thead tr {
+    background-color: white !important;
+  }
+</style>
+{% include "admin/partition/notification.njk" %}
+<!-- Content Header (Page header) -->
+<section class="content-header">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-sm-6"></div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item">
+            <a href="/admin/dashboard">Dashboard</a>
+          </li>
+          <li class="breadcrumb-item active">Players List</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header mb-3 pl-0">
+            <h3 class="float-sm-left font-weight-bold">Players List</h3>
+          </div>
+
+          <div class="card-body px-0">
+            <input type="hidden" value="{{id}}" id="id">
+            <input type="hidden" value="{{type}}" id="type">
+            <table id="PlayersTable" class="table table-bordered table-striped datatable-contest">
+              <thead>
+                <tr>
+                  <th>Sr No.</th>
+                  <th>Face Image</th>
+                  <th>Player Name</th>
+                  <th>PlayerId</th>
+                  <th>Credit Points</th>
+                  <th>Average</th>
+                  <th>Rank</th>
+                  <th>Role</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Modal -->
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle"
+  aria-hidden="true" data-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLongTitle">Player Details</h5>
+      </div>
+      <div class="modal-body">
+        <div class="form-group row">
+          <div class="col-sm-10">
+            <form id="playerDetails">
+              <input type="hidden" id="playerId" name="playerId">
+                <div class="form-group row entry">
+                  <label for="contest_type" class="col-sm-4 col-form-label">Player Name:</label>
+                  <div class="col-sm-5 mr-auto">
+                    <input type="text" class="form-control" id="player_name" disabled readonly>
+                  </div>
+                </div>
+                <div class="form-group row entry">
+                  <label for="contest_type" class="col-sm-4 col-form-label">Credit Points:</label>
+                  <div class="col-sm-5 mr-auto">
+                    <input type="number" class="form-control" name="credit_points" id="credit_points"
+                      placeholder="Enter Number" min="1" >
+                  </div>
+                </div>
+                <div class="form-group row entry">
+                  <label for="contest_type" class="col-sm-4 col-form-label">PPG:</label>
+                  <div class="col-sm-5 mr-auto">
+                    <input type="number" class="form-control" name="average" id="average"
+                      placeholder="Enter Number" min="1" >
+                  </div>
+                </div>
+                <div class="form-group row entry">
+                  <label for="contest_type" class="col-sm-4 col-form-label">Rank:</label>
+                  <div class="col-sm-5 mr-auto">
+                    <input type="number" class="form-control" name="rank" id="rank"
+                      placeholder="Enter Number" min="1" >
+                  </div>
+                </div>
+              <div class="form-group row">
+                <div class="col-sm-10">
+                  <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                  <button type="submit" class="btn btn-primary save-player" id="save-player">Save</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %} 
+{% block Jscript %}
+<!-- jQuery -->
+<script src="{{config.baseUrl}}/plugins/jquery/jquery.min.js"></script>
+<!-- jQuery UI 1.11.4 -->
+<script src="{{config.baseUrl}}/plugins/jquery-ui/jquery-ui.min.js"></script>
+<!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
+<script>
+  $.widget.bridge("uibutton", $.ui.button);
+</script>
+<!-- Bootstrap 4 -->
+<script src="{{config.baseUrl}}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<link href="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/css/bootstrap4-toggle.min.css"
+  rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/js/bootstrap4-toggle.min.js"></script>
+<!-- load datatable library -->
+<script src="{{config.baseUrl}}/plugins/datatables/jquery.dataTables.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/datatables-responsive/js/dataTables.responsive.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/11.7.20/sweetalert2.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/11.7.20/sweetalert2.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.47/js/bootstrap-datetimepicker.min.js "></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+
+<script src="{{config.baseUrl}}/dist/js/adminlte.min.js"></script>
+
+<!-- main script logic start -->
+<script>
+  //When Document Load Competely
+  $(document).ready(function () {
+    let id = $("#id").val();
+    console.log('id:',id);
+    const isMainAdmin = JSON.parse(`{{auth.admin.isMainAdmin | dump | safe}}`);
+    const permissions = JSON.parse(`{{auth.admin.permissions | dump | safe}}`);
+    const role = JSON.parse(`{{auth.admin.role | dump | safe}}` || `{}`);
+
+    //Initialize range picker
+    $(`input[name="date_range"]`).daterangepicker({
+      opens: 'right',
+      allowEdit: false,
+      locale: {
+        format: 'DD/MM/YYYY',
+      },
+    }).val('');
+
+    const filters = {}; //Initial
+
+    //Initialize formatter
+    const formatter = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0, // (this suffices for whole numbers, but will print 2500.10 as $2,500.1)
+      maximumFractionDigits: 2, // (causes 2500.99 to be printed as $2,501)
+    });
+
+    const host = window.location.origin;
+    const url = host + `/admin/getPlayersList/${$("#id").val()}`;
+
+    let table;
+
+    //Datatable initialization
+    // (function () {
+      // drawTable();
+      // function drawTable() {
+      //   table = 
+        $("#PlayersTable").DataTable({
+          searching: false,
+          ajax: {
+            url: url,
+            type: 'GET',
+            data: { Id : $("#id").val() }
+          },
+          serverSide: true,
+          responsive: true,
+          fixedHeader: false,
+          autoWidth: true,
+          paging: false,
+          columns: [
+            {
+              data: 'id',
+              orderable: false,
+              searchable: false,
+              render: function (data, type, row, meta) {
+                return meta.row + meta.settings._iDisplayStart + 1;
+              }
+            },
+            {
+              data: "faceImageId",
+              orderable: false,
+              searchable: false,
+              render: function (data, type, row) {
+                return `<img src="https://static.cricbuzz.com/a/img/v1/200x200/i1/c${row.faceImageId}/i.jpg" alt="Profile Image" style="border-radius: 50%;width: 50%;">`
+
+              }
+            },
+            {
+              data: "fullName",
+              orderable: false,
+              searchable: false,
+            },
+            {
+              data: "id",
+              orderable: false,
+              searchable: false,
+            },
+            {
+              data: "credit_points",
+              orderable: false,
+              searchable: false
+            },
+            {
+              data: "average",
+              orderable: false,
+              searchable: false,
+            },
+            {
+              data: "rank",
+              orderable: false,
+              searchable: false
+            },
+            {
+              data: "role",
+              orderable: false,
+              searchable: false
+            },
+            {
+              data: null,
+              orderable: false,
+              searchable: false,
+              render: function (data, type, row) {
+                let actions = {};
+                if (role?.permissions?.contestManagement?.actions) {
+                  actions = role.permissions.contestManagement.actions
+                }
+                let tmp = `<div class="row flex-nowrap d-flex justify-content-md-around">`;
+                if (isMainAdmin || (actions?.view && actions?.view == 'enabled')) {
+                  tmp += `<button class="bg-transparent" onclick="myFunction(${row.id})" id="openModalBtn" data-id="${row.id}" title="Edit player" style="border:none">
+                        <i class="fas fa-solid fa-edit"></i>
+                      </button>`;
+                }
+                tmp += `</div>`;
+                return tmp;
+              },
+            },
+          ],
+        
+          drawCallback: function () {
+            $("[data-toggle='toggle']").bootstrapToggle({
+              on: 'Active',
+              off: 'Inactive',
+              size: "xs",
+              height: 25,
+              width: 100,
+              onstyle: 'success',
+              offstyle: 'danger'
+            });
+          },
+        });
+      // }
+
+      // table.on("responsive-resize", function (e, datatable, columns) {
+      //   // table.draw(false);
+      //   table.ajax.reload(null, false);
+      // });
+
+      $("#PlayersTable").on("responsive-resize", function (e, datatable, columns) {
+        // table.draw(false);
+        $("#PlayersTable").ajax.reload(null, false);
+      });
+
+    $("body").on("click", ".save-player", function (e) {
+      e.preventDefault();
+      let id = $("#id").val();
+      let playerId = $("#playerId").val();
+      let credit_points = $("#credit_points").val();
+      let average = $("#average").val();
+      let rank = $("#rank").val();
+      console.log('id playerId credit_points average rank',id,playerId,credit_points,average,rank);
+      Swal.fire({
+        title: "Are you sure you want change this player details?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes",
+        cancelButtonText: "No",
+        buttons: true,
+        dangerMode: true,
+      }).then((result) => {
+        if (result.isConfirmed) {
+          $.ajax({
+            type: "POST",
+            url: host + `/admin/updatePlayerDetails`,
+            data: { 
+              id: id, 
+              playerId: playerId, 
+              credit_points: credit_points, 
+              average: average, 
+              rank: rank 
+            }, // Data to send
+            dataType: 'json',
+            success: function (responce) {
+              if(responce.status == 'success'){
+                $('#myModal').modal('hide');
+                location.reload();
+              }
+              if(responce.status == 'fail'){
+                $('#myModal').modal('hide');
+                Swal.fire("The match will either be live or finished.");
+              }
+            },
+            error: function (err, status, response) {
+              $('#myModal').modal('hide');
+            }
+          });
+        } else {
+          Swal.fire("Player details not Updated!");
+        }
+      });
+    });
+
+  });
+
+  function myFunction(playerId) {
+      // let playerId = $(this).data("id"); // Get ID from button
+        let matchId = $("#id").val();
+        console.log('playerId matchId',playerId,matchId);
+        let type = $('#type').val();
+        if(['recent','live'].includes(type)){
+          Swal.fire("The match will either be live or finished.");
+        }else{
+          $.ajax({
+              url: `/admin/playerDetails/${matchId}/${playerId}`, // Example API
+              method: "GET",
+              success: function (response) {
+                $('#myModal').modal('show')
+                console.log('response',response);
+                  $("#playerId").val(response.data.id);
+                  $("#player_name").val(response.data.fullName);
+                  $("#credit_points").val(response.data.credit_points);
+                  $("#average").val(response.data.average);
+                  $("#rank").val(response.data.rank);
+              },
+              error: function () {
+                  $('#myModal').modal('hide');
+              }
+          });
+        }
+    }
+</script>
+{% endblock %}

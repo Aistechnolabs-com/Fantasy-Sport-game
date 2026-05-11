@@ -1,0 +1,304 @@
+{% extends "admin/partition/layout.njk" %}
+{% block body %}
+<style>
+  /* Custom CSS to reduce the size of the Bootstrap Toggle switch handle */
+  .toggle-handle.btn {
+    min-width: 15px;
+  }
+
+  .table-condensed thead tr {
+    background-color: white !important;
+  }
+</style>
+{% include "admin/partition/notification.njk" %}
+<!-- Content Header (Page header) -->
+<section class="content-header">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-sm-6"></div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item">
+            <a href="/admin/dashboard">Dashboard</a>
+          </li>
+          <li class="breadcrumb-item active">Referral Management</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header mb-3 pl-0">
+            <h3 class="float-sm-left font-weight-bold">Referral Management</h3>
+          </div>
+
+          <div class="card-body px-0">
+            <form id="referdata" name="referdata" class="referdata">
+              <div class="row">
+                <div class="form-group row">
+                  <div class="col-sm-6">
+                    <div class="row">
+                      <label for="referral_bouns" class="col-sm-6 col-form-label">Bonus for referral($):</label>
+                      <div class="col-sm-6">
+                        <input type="number" name="referral_bouns" class="form-control form-control-sm" id="referral_bouns" min="0" placeholder="Enter amount" disabled readonly value="{{referral_bonus}}">
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="row">
+                      <label for="joinee_bouns" class="col-sm-7 col-form-label">Bonus for referred user($):</label>
+                        <div class="col-sm-5">
+                          <input type="number" name="joinee_bouns" class="form-control form-control-sm" id="joinee_bouns" min="0" placeholder="Enter amount" disabled readonly value="{{joinee_bonus}}">
+                        </div>
+                    </div>
+                  </div>
+                  <div class="col-sm-12">
+                    <div class="row">
+                      <label for="description" class="col-sm-3 col-form-label">Description:</label>
+                        <div class="col-sm-9">
+                          <input type="text" name="description" class="form-control form-control-sm" id="description" min="0" placeholder="Refer text" disabled readonly value="{{description}}">
+                        </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4 text-center align-self-center">
+                  <button type="button" class="btn btn-primary btn-sm mr-3" id="submit_referdata" disabled>Save</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="edit_referdata">Edit</button>
+                </div>
+              </div>
+            </form>
+            <table id="referralTable" class="table table-bordered table-striped datatable-contest">
+              <thead>
+                <tr>
+                  <th>Sr No.</th>
+                  <th>Email ID</th>
+                  <th>Username</th>
+                  <th>Referral Code</th>
+                  <th>Referral Count</th>
+                  <th>Total Earnings</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- /.content -->
+
+{% endblock %}
+{% block Jscript %}
+<!-- jQuery -->
+<script src="{{config.baseUrl}}/plugins/jquery/jquery.min.js"></script>
+<!-- jQuery UI 1.11.4 -->
+<script src="{{config.baseUrl}}/plugins/jquery-ui/jquery-ui.min.js"></script>
+<!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
+<script>
+  $.widget.bridge("uibutton", $.ui.button);
+</script>
+<!-- Bootstrap 4 -->
+<script src="{{config.baseUrl}}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<!-- load datatable library -->
+<script src="{{config.baseUrl}}/plugins/datatables/jquery.dataTables.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/datatables-responsive/js/dataTables.responsive.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/11.7.20/sweetalert2.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/11.7.20/sweetalert2.css"/>
+
+<script src="{{config.baseUrl}}/dist/js/adminlte.min.js"></script>
+
+<!-- main script logic start -->
+<script>
+  //When Document Load Competely
+  $(document).ready(function () {
+
+    const isMainAdmin = JSON.parse(`{{auth.admin.isMainAdmin | dump | safe}}`);
+    const permissions = JSON.parse(`{{auth.admin.permissions | dump | safe}}`);
+    const role = JSON.parse(`{{auth.admin.role | dump | safe}}` || `{}`);
+
+    //Initialize formatter
+    const formatter = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0, // (this suffices for whole numbers, but will print 2500.10 as $2,500.1)
+      maximumFractionDigits: 2, // (causes 2500.99 to be printed as $2,501)
+    });
+
+    const baseUrl = "{{config.baseUrl}}";
+    const host = window.location.origin;
+
+    const url = host + "/admin/getReferralTable";
+
+    let table;
+
+    //Datatable initialization
+    (function () {
+
+      drawTable();
+      function drawTable() {
+        table = $("#referralTable").DataTable({
+          layout: {
+            topEnd: {
+              search: {
+                placeholder: 'Search here...'
+              }
+            }
+          },
+          // language: { processing: "<div id='loader'></div>" },
+          ajax: url,
+          serverSide: true,
+          processing: true,
+          responsive: true,
+          searchDelay: 600,
+          // stateSave: true,
+          processing: true,
+          // orderCellsTop: true,
+          fixedHeader: false,
+          autoWidth: true,
+          paging: true,
+          pageLength: 10,
+          order: [[1, "desc"]],
+          pagingType: "simple_numbers",
+          columns: [
+            {
+              data: '_id',
+              orderable: false,
+              searchable: false,
+              render: function (data, type, row, meta) {
+                return meta.row + meta.settings._iDisplayStart + 1;
+              }
+            },
+            {
+              data: "email",
+              orderable: true,
+              searchable: false,
+              render: function (data, type, row) {
+                let email = data != undefined ? data : '-';
+                return email;
+              }
+            },
+            {
+              data: "username",
+              orderable: true,
+              searchable: false,
+              render: function (data, type, row) {
+                let username = data != undefined ? data : '-';
+                return username;
+              }
+            },
+            {
+              data: "code",
+              orderable: true,
+              searchable: false
+            },
+            {
+              data: "referral_count",
+              orderable: true,
+              searchable: false
+            },
+            {
+              data: "total_earnings",
+              searchable: false,
+              render: function (data, type, row) {
+                return formatter.format(row.total_earnings);
+              }
+            },
+            {
+              data: null,
+              orderable: false,
+              searchable: false,
+              render: function (data, type, row) {
+                let actions = {};
+                if (role?.permissions?.referralManagement?.actions) {
+                  actions = role.permissions.referralManagement.actions
+                }
+                let tmp = `<div class="row flex-nowrap d-flex justify-content-md-around">`;
+                if (isMainAdmin || (actions?.view && actions?.view == 'enabled')) {
+                  tmp += `<a href="/admin/userReferralView/${row._id}">
+                      <button class="bg-transparent" data-toggle="tooltip" data-placement="top" title="View user referral details" style="border:none">
+                        <i class="fas fa-solid fa-eye"></i>
+                      </button>
+                    </a>`;
+                }
+                tmp += `</div>`;
+                return tmp;
+              },
+            },
+          ],
+        });
+      }
+
+      table.on("responsive-resize", function (e, datatable, columns) {
+        // table.draw(false);
+        table.ajax.reload(null, false);
+      });
+
+    })();
+
+    //Submit refer data
+    $(`#submit_referdata`).click(function () {
+      Swal.fire({
+        title: "Are you sure you want to save the referral bounus details?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes",
+        cancelButtonText: "No"
+      }).then((result) => {
+        if (result.isConfirmed) {
+          $.ajax({
+            type: "POST",
+            url: `${host}/admin/saveReferralBonusData`,
+            data: {
+              referral_bonus: $('#referral_bouns').val() || 0,
+              joinee_bonus: $('#joinee_bouns').val() || 0,
+              description: $('#description').val() || ''
+            },
+
+            success: function (response) {
+              $('#referral_bouns').attr('disabled', true).attr('readonly', true);
+              $('#joinee_bouns').attr('disabled', true).attr('readonly', true);
+              $('#description').attr('disabled', true).attr('readonly', true);
+              $('#submit_referdata').attr('disabled', true)
+              Swal.fire(response.message);
+            },
+
+            error: function (err, status, response) {
+              console.error("request failed with error.")
+              Swal.fire(response);
+            },
+
+            complete: function () {
+              console.log("request cycle complete.");
+            },
+
+          });
+        } else {
+          Swal.fire("Referral data not updated!");
+        }
+      });
+
+    })
+
+   //Edit refer data
+    $(`#edit_referdata`).click(function () {
+      $('#referral_bouns').attr('disabled',false).attr('readonly',false);
+      $('#joinee_bouns').attr('disabled', false).attr('readonly', false);
+      $('#description').attr('disabled', false).attr('readonly', false);
+      $('#submit_referdata').attr('disabled',false);
+    })
+
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "admin/partition/layout.njk" %}
+{% block body %}
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+  <div class="container-fluid">
+    <div class="row mb-2">
+      <div class="col-sm-6"></div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item">
+            <a href="/admin/cmsManagement">CMS Management</a>
+          </li>
+          <li class="breadcrumb-item active">{{cmsData.title}}</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+  <div class="container-fluid">
+    <div class="row mt-3 justify-content-center align-items-center">
+      <!-- left column -->
+      <div class="col-sm-10">
+        <!-- general form elements -->
+        <div class="card mw-100 text-center">
+          <div class="card-header mb-1">
+            <h2>Edit {{cmsData.title}}</h2>
+          </div>
+          <!-- /.card-header -->
+          <div class="card-body border">
+            <input type="hidden" id="cmsId" name="cmsId" value="{{cmsData._id}}">
+            <input type="hidden" id="content" name="content" value="{{cmsData.content}}">
+            <div class="summernote"></div>
+            <button class="btn btn-secondary" onclick="window.history.back()">Cancel</button>
+            <button id="save" class="btn btn-primary">Save</button>
+          </div>
+        </div>
+        <!-- /.card -->
+      </div>
+      <!--/.col (left) -->
+    </div>
+    <!-- /.row -->
+  </div>
+  <!-- /.container-fluid -->
+</section>
+
+
+<!-- /.content -->
+{% endblock %}
+<!-- ./wrapper -->
+{% block Jscript %}
+<!-- jQuery -->
+<script src="{{config.baseUrl}}/plugins/jquery/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<link href="{{config.baseUrl}}/plugins/summernote//summernote-lite.min.css" rel="stylesheet">
+<script src="{{config.baseUrl}}/plugins/summernote/summernote-lite.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/sweetalert2/11.7.20/sweetalert2.min.js"></script>
+<link rel="stylesheet" href="{{config.baseUrl}}/plugins/sweetalert2/sweetalert2.min.css" />
+<!-- AdminLTE App -->
+<script src="{{config.baseUrl}}/dist/js/adminlte.min.js"></script>
+
+<script>
+  $(document).ready(function () {
+    const host = window.location.origin;
+    const url = `${host}/admin/editCMS/${$('#cmsId').val()}`;
+
+    $('.summernote').summernote({
+      height: 300,
+      tabDisable: false,
+      disableDragAndDrop: true,
+      toolbar: [
+        ['style', ['bold', 'italic', 'underline', 'clear','undo','redo']],
+        ['font', ['strikethrough', 'superscript', 'subscript']],
+        ['fontsize', ['fontsize']],
+        ['color', ['color']],
+        ['para', ['ul', 'ol', 'paragraph']],
+        ['height'],
+         ['insert', ['link', 'picture', 'video']],
+        ['view', ['fullscreen', 'codeview', 'help']],
+      ],
+    });
+
+    if($('#content').val()){
+      $('.summernote').summernote('pasteHTML', $('#content').val());
+    }
+
+    $("#save").click(function () {
+      const content = $('.summernote').summernote('code');
+      Swal.fire({
+        title: "Are you sure you want to save cms details?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes",
+        cancelButtonText: "No"
+      }).then((result) => {
+        if (result.isConfirmed) {
+          $.ajax({
+            url: url,
+            type: 'POST',
+            data: { content: content },
+            success: function (response) {
+              Swal.fire(response.message);
+            },
+
+            error: function (err, status, response) {
+              console.error("request failed with error.")
+              Swal.fire(response);
+            },
+
+            complete: function () {
+              console.log("request cycle complete.");
+            },
+          });
+        } else {
+          Swal.fire("CMS data not saved!");
+        }
+      });
+    })
+
+ 
+  });
+
+</script>
+
+<!-- Page specific script -->
+
+{% endblock %}

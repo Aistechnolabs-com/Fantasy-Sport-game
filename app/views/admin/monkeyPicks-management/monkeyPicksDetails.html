@@ -1,0 +1,216 @@
+{% extends "admin/partition/layout.njk" %}
+{% block body %}
+<style>
+  /* Custom CSS to reduce the size of the Bootstrap Toggle switch handle */
+  .toggle-handle.btn {
+    min-width: 15px;
+  }
+
+  .table-condensed thead tr {
+    background-color: white !important;
+  }
+</style>
+{% include "admin/partition/notification.njk" %}
+<!-- Content Header (Page header) -->
+<section class="content-header">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-sm-6"></div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item">
+            <a href="/admin/dashboard">Dashboard</a>
+          </li>
+          <li class="breadcrumb-item active">Contest Management</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header mb-3 pl-0">
+            <h3 class="float-sm-left font-weight-bold">Contest Details</h3>
+          </div>
+
+          <div class="card-body px-0">
+          <div class="container">
+            <div class="row">
+              <div class="col-md-12">
+                <div class="card bg-light">
+                  <div class="card-body">
+                    <div class="row">
+                      <div class="col-sm-6">
+                        <input type="hidden" name="contestId" id="contestId" value="{{contest._id}}">
+                        <p class="card-text">Contest Name: &nbsp;&nbsp;<span class="font-weight-bold">{{ contest.contest_name }}</span></p>
+                        <p class="card-text">Contest Size: &nbsp;&nbsp;<span class="font-weight-bold">{{ contest.contest_size }}</span></p>
+                        <p class="card-text">Prize Pool: &nbsp;&nbsp;<span class="font-weight-bold">${{ contest.estimated_price_pool }}</span></p>
+                        <p class="card-text">Entry Fee: &nbsp;&nbsp;<span class="font-weight-bold">${{ contest.entry_fees }}</span></p>
+                      </div>
+                      <div class="col-sm-6">
+                        <p class="card-text">Date & Time: &nbsp;&nbsp;<span class="font-weight-bold">{{dateTime}}</span></p>
+                        <p class="card-text">Contest Type: &nbsp;&nbsp;<span class="font-weight-bold">{{ contest.contest_type }}</span></p>
+                        <p class="card-text">Contest Category: &nbsp;&nbsp;<span class="font-weight-bold">{{ contest.contest_category }}</span></p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <table id="contestTable" class="table table-bordered table-striped datatable-contest mt-5">
+            <thead>
+              <tr>
+                <th>Sr No.</th>
+                <th>Rank</th>
+                <th>Team Name</th>
+                <th>Contest Points</th>
+                <th>Winning Amount</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- /.content -->
+
+{% endblock %}
+{% block Jscript %}
+<!-- jQuery -->
+<script src="{{config.baseUrl}}/plugins/jquery/jquery.min.js"></script>
+<!-- jQuery UI 1.11.4 -->
+<script src="{{config.baseUrl}}/plugins/jquery-ui/jquery-ui.min.js"></script>
+<!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
+<script>
+  $.widget.bridge("uibutton", $.ui.button);
+</script>
+<!-- Bootstrap 4 -->
+<script src="{{config.baseUrl}}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<link href="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/css/bootstrap4-toggle.min.css"
+  rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/js/bootstrap4-toggle.min.js"></script>
+<!-- load datatable library -->
+<script src="{{config.baseUrl}}/plugins/datatables/jquery.dataTables.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/datatables-responsive/js/dataTables.responsive.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/11.7.20/sweetalert2.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/11.7.20/sweetalert2.css" />
+<script
+  src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.47/js/bootstrap-datetimepicker.min.js "></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+
+<script src="{{config.baseUrl}}/dist/js/adminlte.min.js"></script>
+
+<!-- main script logic start -->
+<script>
+  //When Document Load Competely
+  $(document).ready(function () {
+
+    const formatter = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0, // (this suffices for whole numbers, but will print 2500.10 as $2,500.1)
+      maximumFractionDigits: 2, // (causes 2500.99 to be printed as $2,501)
+    });
+
+    
+    const baseUrl = "{{config.baseUrl}}";
+    const host = window.location.origin;
+
+    const url = `${host}/admin/contestEntriesTable/${$("#contestId").val()}`;
+
+    let table;
+
+    //Datatable initialization
+    (function () {
+      drawTable();
+      function drawTable() {
+        table = $("#contestTable").DataTable({
+          layout: {
+            topEnd: {
+              search: {
+                placeholder: 'Search here...'
+              }
+            }
+          },
+          // language: { processing: "<div id='loader'></div>" },
+          ajax: {
+            url: url,
+            type: 'GET',
+            data: { contestId : $("#contestId").val() }
+          },
+          serverSide: true,
+          processing: true,
+          responsive: true,
+          searchDelay: 600,
+          processing: true,
+          fixedHeader: false,
+          autoWidth: true,
+          paging: true,
+          pageLength: 10,
+          order: [[0, "desc"]],
+          pagingType: "simple_numbers",
+          columns: [
+            {
+              data: '_id',
+              orderable: true,
+              searchable: false,
+              render: function (data, type, row, meta) {
+                return meta.row + meta.settings._iDisplayStart + 1;
+              }
+            },
+            {
+              data: "rank",
+              orderable: true,
+              searchable: false,
+              render: function (data, type, row) {
+                return row.rank || "N/A";
+              }
+            },
+            {
+              data: "team_name",
+              orderable: true,
+              searchable: true
+            },
+            {
+              data: "points",
+              orderable: true,
+              searchable: false,
+              render: function (data, type, row) {
+                return row.points || "0";
+              }
+            },
+            {
+              data: "win_prize",
+              orderable: true,
+              searchable: false,
+              render: function (data, type, row) {
+                return formatter.format(row.win_prize);;
+              }
+            }
+          ],
+        });
+      }
+
+      table.on("responsive-resize", function (e, datatable, columns) {
+        // table.draw(false);
+        table.ajax.reload(null, false);
+      });
+
+    })();
+
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,312 @@
+{% extends "admin/partition/layout.njk" %} 
+{% block body %} 
+<style>
+  /* Custom CSS to reduce the size of the Bootstrap Toggle switch handle */
+  .toggle-handle.btn {
+    min-width: 15px;
+  }
+
+  .table-condensed thead tr {
+    background-color: white !important;
+  }
+</style>
+{% include "admin/partition/notification.njk" %}
+<!-- Content Header (Page header) -->
+<section class="content-header">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-sm-6"></div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item">
+            <a href="/admin/dashboard">Dashboard</a>
+          </li>
+          <li class="breadcrumb-item active">Team Match List</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header mb-3 pl-0">
+            <h3 class="float-sm-left font-weight-bold">Team Match List</h3>
+          </div>
+
+          <div class="card-body px-0">
+            <table id="contestTable" class="table table-bordered table-striped datatable-contest">
+              <thead>
+                <tr>
+                  <th>Sr No.</th>
+                  <th>MatchId</th>
+                  <th>Type</th>
+                  <th>MatchFormat</th>
+                  <th>MatchType</th>
+                  <th>Teams</th> 
+                  <th>Start Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- /.content -->
+
+{% endblock %} 
+{% block Jscript %}
+<!-- jQuery -->
+<script src="{{config.baseUrl}}/plugins/jquery/jquery.min.js"></script>
+<!-- jQuery UI 1.11.4 -->
+<script src="{{config.baseUrl}}/plugins/jquery-ui/jquery-ui.min.js"></script>
+<!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
+<script>
+  $.widget.bridge("uibutton", $.ui.button);
+</script>
+<!-- Bootstrap 4 -->
+<script src="{{config.baseUrl}}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<link href="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/css/bootstrap4-toggle.min.css"
+  rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/js/bootstrap4-toggle.min.js"></script>
+<!-- load datatable library -->
+<script src="{{config.baseUrl}}/plugins/datatables/jquery.dataTables.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/datatables-responsive/js/dataTables.responsive.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/11.7.20/sweetalert2.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/11.7.20/sweetalert2.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.47/js/bootstrap-datetimepicker.min.js "></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+
+<script src="{{config.baseUrl}}/dist/js/adminlte.min.js"></script>
+
+<!-- main script logic start -->
+<script>
+  //When Document Load Competely
+  $(document).ready(function () {
+
+    const isMainAdmin = JSON.parse(`{{auth.admin.isMainAdmin | dump | safe}}`);
+    const permissions = JSON.parse(`{{auth.admin.permissions | dump | safe}}`);
+    const role = JSON.parse(`{{auth.admin.role | dump | safe}}` || `{}`);
+
+    //Initialize range picker
+    $(`input[name="date_range"]`).daterangepicker({
+      opens: 'right',
+      allowEdit: false,
+      locale: {
+        format: 'DD/MM/YYYY',
+      },
+    }).val('');
+
+    const filters = {}; //Initial
+
+    //Initialize formatter
+    const formatter = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0, // (this suffices for whole numbers, but will print 2500.10 as $2,500.1)
+      maximumFractionDigits: 2, // (causes 2500.99 to be printed as $2,501)
+    });
+
+    const host = window.location.origin;
+
+    const url = host + "/admin/getTeamList";
+
+    // function getFilterValues() {
+    //   return filters;
+    // }
+
+    let table;
+
+    //Datatable initialization
+    (function () {
+      drawTable();
+      function drawTable() {
+        table = $("#contestTable").DataTable({
+          layout: {
+            topEnd: {
+              search: {
+                placeholder: 'Search here...'
+              }
+            }
+          },
+          ajax:url,
+          serverSide: true,
+          processing: true,
+          responsive: true,
+          searchDelay: 600,
+          // stateSave: true,
+          processing: true,
+          // orderCellsTop: true,
+          fixedHeader: false,
+          autoWidth: true,
+          paging: true,
+          pageLength: 10,
+          order: [[0, "desc"]],
+          pagingType: "simple_numbers",
+          columns: [
+            {
+              data: '_id',
+              orderable: false,
+              searchable: false,
+              render: function (data, type, row, meta) {
+                return meta.row + meta.settings._iDisplayStart + 1;
+              }
+            },
+            {
+              data: "matchId",
+              orderable: false,
+              searchable: false,
+            },
+            {
+              data: "type",
+              orderable: false,
+              searchable: false
+            },
+            {
+              data: "matchFormat",
+              orderable: false,
+              searchable: false,
+            },
+            {
+              data: "matchType",
+              orderable: false,
+              searchable: false
+            },
+            {
+              data: "teams",
+              orderable: false,
+              searchable: false,
+              render: function (data, type, row) {
+                const teamKeys = Object.keys(row?.teams || {});
+                const team1 = row?.teams?.[teamKeys[0]]?.teamSName || "N/A";
+                const team2 = row?.teams?.[teamKeys[1]]?.teamSName || "N/A";
+                return `${team1} Vs ${team2}`;
+              }
+            },
+            {
+              data: "matchStartTimestamp",
+              orderable: false,
+              searchable: false,
+              render: function (data, type, row) {
+                return moment(row.matchStartTimestamp).format('LLL');
+              }
+            },
+            {
+              data: null,
+              orderable: false,
+              searchable: false,
+              render: function (data, type, row) {
+                let actions = {};
+                if (role?.permissions?.contestManagement?.actions) {
+                  actions = role.permissions.contestManagement.actions
+                }
+                let tmp = `<div class="row flex-nowrap d-flex justify-content-md-around">`;
+                if (isMainAdmin || (actions?.view && actions?.view == 'enabled')) {
+                  tmp += `<a href="/admin/viewTeamPlayers/${row._id}">
+                      <button class="bg-transparent" data-toggle="tooltip" data-placement="top" title="View Contest" style="border:none">
+                        <i class="fas fa-solid fa-eye"></i>
+                      </button>
+                    </a>`;
+                }
+
+                if (isMainAdmin || (actions?.delete && actions?.delete == 'enabled')) {
+                  tmp +=`<button class="bg-transparent delete ${["recent", "live"].includes(row.type) ? 'disabled' : ''}" data-toggle="tooltip" id="delete_${row._id}" data-placement="top" title="Delete team" style="border:none" ${["recent", "live"].includes(row.type) ? 'disabled readonly' : ''}>
+                        <i class="fas fa-solid fa-trash"></i>
+                  </button>`;
+                }
+
+                tmp += `</div>`;
+                return tmp;
+              },
+            },
+          ],
+        
+          drawCallback: function () {
+            $("[data-toggle='toggle']").bootstrapToggle({
+              on: 'Active',
+              off: 'Inactive',
+              size: "xs",
+              height: 25,
+              width: 100,
+              onstyle: 'success',
+              offstyle: 'danger'
+            });
+          },
+        });
+      }
+
+      table.on("responsive-resize", function (e, datatable, columns) {
+        // table.draw(false);
+        table.ajax.reload(null, false);
+      });
+
+    })();
+
+    //delte user modal
+    $("body").on("click", ".delete", function (e) {
+      e.preventDefault();
+      let id = `${$(this).attr('id')}`;
+      id = id.split('_')[1];
+      Swal.fire({
+        title: "Are you sure you want delete this Match?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes",
+        cancelButtonText: "No",
+        buttons: true,
+        dangerMode: true,
+      }).then((result) => {
+        if (result.isConfirmed) {
+          $.ajax({
+            type: "POST",
+            url: host + `/admin/teamPlayersManagement/deleteTeam/${id}`,
+            success: function (responce) {
+              Swal.fire("Match Deleted Susscessfully");
+              // location.reload();
+              table.ajax.reload(null, false);
+            },
+            error: function (err, status, response) {
+              Swal.fire(response);
+            }
+          });
+        } else {
+          Swal.fire("Match not delete!");
+        }
+      });
+    });
+  
+    //Apply Filter
+    $(`#apply_filters`).click(function () {
+      //collect all filter data
+      const data =  $("#filter").serializeArray();
+      for (const input of data) {
+        filters[input.name] = input.value
+      }
+      table.draw();
+    }) 
+
+    //Clear Filters
+    $(`#clear_filters`).click(function () {
+    //collect all filter data
+    const data = $("#filter")[0].reset();
+    Object.keys(filters).forEach(key => {
+        filters[key] = "";
+    });
+    table.draw();
+  }) 
+
+  });
+</script>
+{% endblock %}

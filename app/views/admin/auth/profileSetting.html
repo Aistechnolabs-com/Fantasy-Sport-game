@@ -1,0 +1,369 @@
+{% extends "admin/partition/layout.njk" %}
+{% block body %}
+{% include "admin/partition/notification.njk" %}
+<style>
+  .error {
+    color: red;
+    text-align: start;
+    width: 100%;
+  }
+
+  .profile-edit {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding: 10px 20px 20px 0;
+  }
+
+  .profile-edit .profile-upload {
+    position: relative;
+    margin: 0 auto;
+  }
+
+  .profile-upload .profile-pic {
+    height: 100%;
+    max-width: 100%;
+    width: 100%
+  }
+
+  .profile-upload .file-upload {
+    display: none;
+  }
+
+  .profile-upload .circle {
+    border-radius: 100%;
+    overflow: hidden;
+    width: 100px;
+    height: 100px;
+  }
+
+  .profile-upload .p-image {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    color: #000000;
+    transition: all .3s cubic-bezier(.175, .885, .32, 1.275);
+    background-color: #8BF609;
+    width: 25px;
+    height: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 100%;
+  }
+
+  .profile-upload .p-image:hover {
+    transition: all .3s cubic-bezier(.175, .885, .32, 1.275);
+    color: #000;
+  }
+
+  .profile-upload .upload-button {
+    font-size: 14px;
+    cursor: pointer
+  }
+
+  .profile-upload .upload-button:hover {
+    transition: all .3s cubic-bezier(.175, .885, .32, 1.275);
+    color: #000;
+  }
+</style>
+<!-- Content Header (Page header) -->
+<section class="content-header">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-sm-6"></div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item">
+            <a href="/admin/dashboard">Dashboard</a>
+          </li>
+          <li class="breadcrumb-item active">Profile Settings</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header pl-0">
+            <h3 class="fw-bold">Basic Information</h3>
+          </div>
+          <div class="card-body">
+            <form method="post" id="edit-profile" action="/admin/updateProfile" name="admin_update_details"
+              enctype="multipart/form-data">
+
+              <div class="input-group">
+                <div class="box-body">
+                </div>
+              </div>
+
+              <div class="profile-edit">
+                <div class="profile-upload">
+                  {% if not adminData.profile %}
+                  <div class="circle"><img class="profile-pic" src="../../dist/img/avatar.png"></div>
+                  {% else %}
+                  <div class="circle"><img class="profile-pic" src="{{adminData.profile}}"></div>
+                  {% endif %}
+                  <div class="p-image ">
+                    <i class="fa fa-pencil upload-button"></i>
+                    <input class="file-upload" type="file" name="profile" accept="image/jpeg, image/png">
+                  </div>
+                </div>
+              </div>
+
+              <!-- <div class="text-center">
+                    <img class="profile-user-img img-fluid img-circle" src="../../dist/img/avatar.png" alt="User profile picture">
+                  </div> -->
+              <div class="input-group mb-3">
+                <div class="input-group-prepend">
+                  <div class="input-group-text">
+                    <span class="fas fa-solid fa-user"></span>
+                  </div>
+                </div>
+                <input type="text" class="form-control" id="name" name="name" placeholder="Name"
+                  value="{{adminData.name}}">
+              </div>
+              <div class="input-group mb-4">
+                <div class="input-group-prepend">
+                  <div class="input-group-text">
+                    <span class="fas fa-solid fa-envelope"></span>
+                  </div>
+                </div>
+                <input type="text" class="form-control email" id="email" name="email" placeholder="Email"
+                  value="{{adminData.email}}" />
+              </div>
+              <div>
+                <button type="submit" id="submit" name="submit" class="btn btn-primary">
+                  Update
+                </button>
+              </div>
+              <!-- /.col -->
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header pl-0">
+            <h3 class="fw-bold">Change Password</h3>
+          </div>
+          <div class="card-body">
+            <form method="post" id="change-password" action="/admin/changeAdminPassword" name="admin_change_pass">
+              <div class="input-group mb-3">
+                <div class="input-group-prepend">
+                  <div class="input-group-text">
+                    <span class="fas fa-solid fa-lock"></span>
+                  </div>
+                </div>
+                <input type="text" class="form-control" id="current_password" name="current_password"
+                  placeholder="Current Password">
+                <div class="input-group-append passwordView" id="passwordView_current">
+                  <div class="input-group-text">
+                    <span class="fas fa-solid fa-eye" id="eye-icon_current"></span>
+                  </div>
+                </div>
+                <div class="error-message"></div>
+              </div>
+              <div class="input-group mb-4">
+                <div class="input-group-prepend">
+                  <div class="input-group-text">
+                    <span class="fas fa-solid fa-lock"></span>
+                  </div>
+                </div>
+                <input type="text" class="form-control" id="new_password" name="new_password" placeholder="New Password"
+                  value="" />
+                <div class="input-group-append passwordView" id="passwordView_new">
+                  <div class="input-group-text">
+                    <span class="fas fa-solid fa-eye" id="eye-icon_new"></span>
+                  </div>
+                </div>
+                <div class="error-message"></div>
+              </div>
+              <div class="input-group mb-4">
+                <div class="input-group-prepend">
+                  <div class="input-group-text">
+                    <span class="fas fa-solid fa-lock"></span>
+                  </div>
+                </div>
+                <input type="text" class="form-control" id="cnf_password" name="cnf_password"
+                  placeholder="Confirm New Password" />
+                <div class="input-group-append passwordView" id="passwordView_cnf">
+                  <div class="input-group-text">
+                    <span class="fas fa-solid fa-eye" id="eye-icon_cnf"></span>
+                  </div>
+                </div>
+                <div class="error-message"></div>
+              </div>
+              <div>
+                <button type="submit" id="submit" name="submit" class="btn btn-primary">
+                  Change Password
+                </button>
+              </div>
+              <!-- /.col -->
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- /.container-fluid -->
+</section>
+<!-- /.content -->
+{% endblock %}
+<!-- ./wrapper -->
+{% block Jscript %}
+<!-- jQuery -->
+<script src="{{config.baseUrl}}/plugins/jquery/jquery.min.js"></script>
+<!-- Bootstrap 4 -->
+<script src="{{config.baseUrl}}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<!-- bs-custom-file-input -->
+<script src="{{config.baseUrl}}/plugins/bs-custom-file-input/bs-custom-file-input.min.js"></script>
+<!-- AdminLTE App -->
+<script src="{{config.baseUrl}}/dist/js/adminlte.min.js"></script>
+<script src="http://ajax.aspnetcdn.com/ajax/jquery.validate/1.10.0/jquery.validate.js" type="text/javascript"></script>
+<!-- Page specific script -->
+
+<script>
+
+
+  $(document).ready(function () {
+    var readURL = function (input) {
+      if (input.files && input.files[0]) {
+        var reader = new FileReader();
+
+        reader.onload = function (e) {
+          $('.profile-pic').attr('src', e.target.result);
+        }
+
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    $(".file-upload").on('change', function () {
+      readURL(this);
+    });
+
+    $(".upload-button").on('click', function () {
+      $(".file-upload").click();
+    });
+
+    $(".passwordView").click(function (e) {
+      e.preventDefault()
+      let padd = $(this).attr('id').split("_")[1];
+      let id = `${padd}_password`
+      var x = document.getElementById(id);
+      if (x.type === "password") {
+        x.type = "text";
+        $(`#eye-icon_${padd}`).removeClass('fa-solid fa-eye')
+        $(`#eye-icon_${padd}`).addClass('fa-solid fa-eye-slash')
+      } else {
+        x.type = "password";
+        $(`#eye-icon_${padd}`).removeClass('fa-solid fa-eye-slash')
+        $(`#eye-icon_${padd}`).addClass('fa-solid fa-eye')
+      }
+    })
+
+    //validation schema
+    $("#edit-profile").validate({
+      rules: {
+        name: {
+          required: true,
+          // remote: {
+          //   url: "/checkdupliacteemailbotuser",
+          //   type: "POST",
+          //   data: { type: "name" },
+          // }
+        },
+        email: {
+          required: true,
+          email: true,
+          // remote: {
+          //   url: "/checkdupliacteemailbotuser",
+          //   type: "POST",
+          //   data: { type: "email" }
+          // }
+        }
+      },
+      messages: {
+        name: {
+          required: "Name is required field.",
+          // remote: " Name already exists.",
+        },
+        email: {
+          required: "Email is required field.",
+          email: "Please enter a valid email address.",
+          // remote: "Email address already exists.",
+        }
+      }
+    });
+
+
+
+    $("#change-password").validate({
+      errorPlacement: function (error, element) {
+        error.insertAfter(element.closest('div').find('.error-message'));
+      },
+      rules: {
+        current_password: {
+          required: true,
+          // minlength: 6
+          // remote: {
+          //   url: "/checkdupliacteemailbotuser",
+          //   type: "POST",
+          //   data: { type: "name" },
+          // }
+        },
+        new_password: {
+          required: true,
+          minlength: 6,
+          maxlength: 18,
+          // remote: {
+          //   url: "/checkdupliacteemailbotuser",
+          //   type: "POST",
+          //   data: { type: "email" }
+          // }
+        },
+        cnf_password: {
+          required: true,
+          minlength: 6,
+          maxlength: 18,
+          equalTo: "#new_password"
+          // remote: {
+          //   url: "/checkdupliacteemailbotuser",
+          //   type: "POST",
+          //   data: { type: "email" }
+          // }
+        }
+      },
+      messages: {
+        current_password: {
+          required: "Please Enter Current Password.",
+          // remote: " Name already exists.",
+        },
+        new_password: {
+          required: "Please Enter New Password",
+          minlength: "Minimum length should be atleast 6 characters",
+          maxlength: "Maximum length should be 18 characters"
+          // remote: "Email address already exists.",
+        },
+        cnf_password: {
+          required: "Please Enter Confirm Password",
+          minlength: "Minimum length should be atleast 6 characters",
+          maxlength: "Maximum length should be 18 characters",
+          equalTo: "Confirm password does not match new password."
+          // remote: "Email address already exists.",
+        }
+      }
+    });
+
+  });
+
+
+</script>
+{% endblock %}

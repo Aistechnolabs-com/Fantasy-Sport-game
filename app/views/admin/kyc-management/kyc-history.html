@@ -1,0 +1,207 @@
+{% extends "admin/partition/layout.njk" %}
+{% block body %}
+
+{% include "admin/partition/notification.njk" %}
+<!-- Content Header (Page header) -->
+<section class="content-header">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-sm-6"></div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item">
+            <a href="/admin/dashboard">Dashboard</a>
+          </li>
+          <li class="breadcrumb-item">KYC Management</li>
+          <li class="breadcrumb-item active">KYC History</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+  <div class="container-fluid p-3">
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header mb-3 pl-0">
+            <h3 class="float-sm-left font-weight-bold">KYC History</h3>
+          </div>
+
+          <div class="card-body px-0">
+            <table id="kycHistoryTable" class="table table-bordered table-striped datatable-contest">
+              <thead>
+                <tr>
+                  <th>Sr No.</th>
+                  <th>Username</th>
+                  <th>Email ID</th>
+                  <th>Contact Number</th>
+                  <th>Request Date & Time</th>
+                  <th>Status Update Date & Time</th>
+                  <th>Document Type</th>
+                  <th>Attachment</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- /.content -->
+
+{% endblock %}
+{% block Jscript %}
+<!-- jQuery -->
+<script src="{{config.baseUrl}}/plugins/jquery/jquery.min.js"></script>
+<!-- jQuery UI 1.11.4 -->
+<script src="{{config.baseUrl}}/plugins/jquery-ui/jquery-ui.min.js"></script>
+<!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
+<script>
+  $.widget.bridge("uibutton", $.ui.button);
+</script>
+<!-- Bootstrap 4 -->
+<script src="{{config.baseUrl}}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<!-- load datatable library -->
+<script src="{{config.baseUrl}}/plugins/datatables/jquery.dataTables.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/datatables-responsive/js/dataTables.responsive.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/11.7.20/sweetalert2.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/11.7.20/sweetalert2.css" />
+
+<script src="{{config.baseUrl}}/dist/js/adminlte.min.js"></script>
+
+<!-- main script logic start -->
+<script>
+  //When Document Load Competely
+  $(document).ready(function () {
+
+    const isMainAdmin = JSON.parse(`{{auth.admin.isMainAdmin | dump | safe}}`);
+    const permissions = JSON.parse(`{{auth.admin.permissions | dump | safe}}`);
+    const role = JSON.parse(`{{auth.admin.role | dump | safe}}` || `{}`);
+
+    const baseUrl = "{{config.baseUrl}}";
+    const host = window.location.origin;
+
+    const url = host + "/admin/getKYCHistoryTable";
+
+    let table;
+
+    //Datatable initialization
+    (function () {
+
+      drawTable();
+      function drawTable() {
+        table = $("#kycHistoryTable").DataTable({
+          layout: {
+            topEnd: {
+              search: {
+                placeholder: 'Search here...'
+              }
+            }
+          },
+          // language: { processing: "<div id='loader'></div>" },
+          ajax: url,
+          serverSide: true,
+          processing: true,
+          responsive: true,
+          searchDelay: 600,
+          searching: true,
+          fixedHeader: false,
+          autoWidth: true,
+          paging: true,
+          pageLength: 10,
+          order: [[0, "desc"]],
+          pagingType: "simple_numbers",
+          columns: [
+            {
+              data: '_id',
+              orderable: true,
+              searchable: false,
+              render: function (data, type, row, meta) {
+                return meta.row + meta.settings._iDisplayStart + 1;
+              }
+            },
+            {
+              data: "username",
+              orderable: true,
+              searchable: true
+            },
+            {
+              data: "email",
+              orderable: true,
+              searchable: true
+            },
+            {
+              data: "contact_no",
+              orderable: true,
+              searchable: false
+            },
+            {
+              data: "createdAt",
+              orderable: true,
+              searchable: false,
+               render: function (data, type, row) {
+                return moment(row.createdAt).format('lll');
+              }
+            },
+            {
+              data: "updatedAt",
+              orderable: true,
+              searchable: false,
+              render: function (data, type, row) {
+                return moment(row.updatedAt).format('lll');
+              }
+            },
+            {
+              data: 'document_type',
+              orderable: true,
+              searchable: false,
+            },
+            {
+              data: null,
+              searchable: false,
+              render: function (data, type, row) {
+                let actions = {};
+                if (role?.permissions?.kycManagement?.actions) {
+                  actions = role.permissions.kycManagement.actions
+                }
+                let tmp = `<div class="row flex-nowrap d-flex justify-content-md-around">`;
+                if (isMainAdmin || (actions?.view && actions?.view == 'enabled')) {
+                  tmp += `<a href="/admin/userDocumentView/${row._id}" target="_blank">
+                      <button class="bg-transparent" data-toggle="tooltip" data-placement="top" title="View user document" style="border:none">
+                        <i class="fas fa-solid fa-eye"></i>
+                      </button>
+                    </a>`;
+                }
+                tmp += `</div>`;
+                return tmp;
+              }
+            },
+            {
+              data: 'kyc_status',
+              orderable: true,
+              searchable: false,
+            },
+          ],
+        });
+      }
+
+      table.on("responsive-resize", function (e, datatable, columns) {
+        // table.draw(false);
+        table.ajax.reload(null, false);
+      });
+
+    })();
+
+  });
+</script>
+{% endblock %}

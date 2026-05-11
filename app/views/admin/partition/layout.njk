@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  {% include "admin/partition/head.njk" %}
+  <body class="hold-transition sidebar-mini">
+    <div class="wrapper">
+      {% include "admin/partition/header.njk" %}
+      {% include "admin/partition/sidebar.njk" %}
+
+      <div class="preloader flex-column justify-content-center align-items-center">
+      <img class="animation__shake img img-fluid" style="width:60px;height:60px;" src="{{config.baseUrl}}/assets/monkey_logo.png" alt="loader"/>
+      </div>
+      <div class="content-wrapper">
+        <!-- Main Content -->
+        {% block body %}{% endblock %}
+      </div>
+      {% include "admin/partition/footer.njk" %}
+      {% block Jscript %}{% endblock %}
+   </div>
+  </body>
+
+  {# <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script>
+    axios.get('/admin/notificationGet')
+  .then(function (response) {
+    // handle success
+    let notificationMenu = document.getElementById('dropdown-menu')
+    document.getElementById('notificationCount1').textContent = response.data.length
+    document.getElementById('notificationCount2').textContent = response.data.length
+
+    for(let i=0; i<response.data.length; i++) {
+      let data = response.data[i]
+     let notification = `<a href="${data.url}" class="dropdown-item" id="dropdown-item" 
+     onclick="notificationClickedToRead('${data._id}')">
+            <i class="fas fa-envelope mr-2"></i> <b>${data.title}</b> <br>
+            <span class=""> ${data.message}</span>
+          </a>`
+          notificationMenu.innerHTML += notification
+    }
+  })
+  .catch(function (error) {
+    // handle error
+    console.log('error in axios notification get',error);
+  })
+  
+  function notificationClickedToRead(notificationId){
+    $.get('/admin/notificationUpdate/'+notificationId)
+  }
+  </script> #}
+
+  <script>
+    //logout handler
+    $('#adminLogout').on('click',function(e){
+      let host = window.location.origin;
+      e.preventDefault();
+      Swal.fire({
+          title: "Are you sure you want to Logout?",
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonText: "Yes",
+          cancelButtonText: "No",
+          buttons: true,
+          dangerMode: true,
+        }).then(function (result) {
+          if (result.isConfirmed) {
+            $.ajax({
+              type: "GET",
+              url: `${host}/admin/logout`,
+              success: function (responce) {
+                location.assign(`${host}/admin`)
+              },
+            });
+          } else {
+            Swal.fire("Logout cancelled.");
+          }
+        });
+    })
+  </script>
+</html>

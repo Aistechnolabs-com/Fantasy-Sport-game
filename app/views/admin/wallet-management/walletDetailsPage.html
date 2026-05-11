@@ -1,0 +1,176 @@
+{% extends "admin/partition/layout.njk" %}
+{% block body %}
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.13/css/intlTelInput.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap4.min.css">
+
+<style>
+    .error {
+        color: red;
+        text-align: start;
+        width: 100%;
+    }
+</style>
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6"></div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="/admin/userManagement">Wallet Management</a></li>
+                    <li class="breadcrumb-item active">View User Wallet Details</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row mt-3 justify-content-center align-items-center">
+            <div class="col-sm-8">
+                <div class="card mw-100 text-center">
+                    <div class="card-header mb-1">
+                        <h2>View User Wallet Details</h2>
+                    </div>
+                    <div class="card-body">
+                        <form action="#" method="post" id="updateUser">
+                            <input type="hidden" name="dial_code" id="dial_code" value="{{user.dial_code}}">
+                            <input type="hidden" name="userId" id="userId" value="{{user.id}}">
+
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label for="username">User Name</label>
+                                    <input type="text" name="username" class="form-control" id="username"
+                                           value="{{data.username}}" disabled readonly />
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label for="contact_number">Contact Number</label>
+                                    <input type="text" name="contact_no" class="form-control w-100" id="contact_no"
+                                           value="{{data.contact_no}}" disabled readonly />
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label for="email">Email Address</label>
+                                    <input type="text" name="email" class="form-control" id="email"
+                                           value="{{data.email}}" disabled readonly />
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label for="wallet">Wallet</label>
+                                    <input type="text" name="wallet" class="form-control" id="wallet"
+                                           value="{{data.wallet}}" disabled readonly />
+                                </div>
+                            </div>
+
+                            <div class="card-body px-0">
+                                <table id="withdrawHistoryTable" class="table table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Sr No.</th>
+                                            <th>Transaction id</th>
+                                            <th>Amount</th>
+                                            <th>Action</th>
+                                            <th>Status</th>
+                                            <th>Date & Time</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+
+                            <button type="button" id="back" class="btn btn-secondary mr-1"
+                                    onclick="window.history.back()">Back</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block Jscript %}
+<!-- jQuery -->
+<script src="{{config.baseUrl}}/plugins/jquery/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
+<script src="{{config.baseUrl}}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.13/js/intlTelInput-jquery.min.js"></script>
+
+<!-- DataTables -->
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap4.min.js"></script>
+
+<!-- AdminLTE App -->
+<script src="{{config.baseUrl}}/dist/js/adminlte.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        // Ensure DataTables is loaded
+        if (!$.fn.DataTable) {
+            console.error("DataTables library is missing!");
+            return;
+        }
+
+        const isMainAdmin = JSON.parse(`{{auth.admin.isMainAdmin | dump | safe}}`);
+        const permissions = JSON.parse(`{{auth.admin.permissions | dump | safe}}`);
+        const role = JSON.parse(`{{auth.admin.role | dump | safe}}` || `{}`);
+        const userData = JSON.parse(`{{data | dump | safe}}` || `{}`);
+
+        // Initialize phone input
+        let input = $("#contact_no").intlTelInput({
+            initialCountry: "us",
+            separateDialCode: true,
+            allowDropdown: false,
+            formatOnDisplay: false,
+            utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/11.0.4/js/utils.js"
+        });
+
+        let contact_number = $('#contact_no').val();
+        input.intlTelInput("setNumber", `${contact_number}`);
+        const countryData = input.intlTelInput("getSelectedCountryData");
+        $("#dial_code").val(countryData.dialCode);
+
+        $('.iti').addClass('w-100');
+
+        const baseUrl = "{{config.baseUrl}}";
+        const host = window.location.origin;
+        const url = host + `/admin/getUserTransactionDetails/${userData._id}`;
+
+        // Initialize DataTable
+        $("#withdrawHistoryTable").DataTable({
+            ajax: url,
+            serverSide: true,
+            processing: true,
+            responsive: true,
+            searchDelay: 600,
+            fixedHeader: false,
+            autoWidth: true,
+            paging: true,
+            pageLength: 10,
+            order: [[0, "desc"]],
+            pagingType: "simple_numbers",
+            columns: [
+                {
+                    data: '_id',
+                    orderable: true,
+                    searchable: false,
+                    render: function (data, type, row, meta) {
+                        return meta.row + meta.settings._iDisplayStart + 1;
+                    }
+                },
+                { data: "transaction_id", orderable: true, searchable: true },
+                { data: "amount", orderable: true, searchable: true },
+                { data: "action", orderable: true, searchable: true },
+                { data: "status", orderable: true, searchable: true },
+                { data: "createdAt", orderable: true, searchable: false ,
+                render: function (data, type, row, meta) {
+                        return moment(row.createdAt).format("lll");
+                    }},
+            ],
+        });
+    });
+</script>
+{% endblock %}
